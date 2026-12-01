@@ -24,7 +24,7 @@ export function formatIngredient({ quantity, unit, name }: Ingredient): string {
   return [quantity, unit, name].filter((part) => part !== '').join(' ')
 }
 
-//hardcoded for testing
+//hardcoded 
 export const RECIPES: Recipe[] = [
   {
     title: 'Thick-Cut Bacon in the Oven',
@@ -39,12 +39,12 @@ export const RECIPES: Recipe[] = [
     ],
   },
   {
-    title: 'Raisins',
-    sourceUrl: 'https://en.wikipedia.org/wiki/The_California_Raisins',
-    servings: 120,
-    totalTimeMinutes: 0,
-    ingredients: [{quantity: '120', unit: '', name: 'raisins'}],
-    steps: [],
+    title: 'John Gibbons\'s Boilermaker',
+    sourceUrl: 'https://github.com/jwgibbo/recipes/blob/master/boilermaker.txt',
+    servings: 1,
+    totalTimeMinutes: 5,
+    ingredients: [{quantity: '1', unit: '', name: 'beer'}, {quantity: '1', unit: 'shot', name: 'whiskey'}],
+    steps: [{text: 'Add all ingredients to stomach'}],
   },
   {
     title: 'Awesome and Easy Creamy Corn Casserole',
@@ -53,7 +53,11 @@ export const RECIPES: Recipe[] = [
     totalTimeMinutes: 55,
     ingredients: [{quantity: '1', unit: '15 ounce can', name: 'whole kernel corn, drained'}, {quantity: '1', unit: '14.75 ounce can', name: 'creamed corn'}],
     steps: [
-      {text: ' *makes corn casserole like a boss* ' },
+      {text: 'Gather all ingredients. Preheat the oven to 350 degrees F (175 degrees C). Lightly grease a 9x9-inch baking dish. ' },
+      {text: 'Stir whole and creamed corn, cornbread mix, sour cream, melted butter, and eggs together in a medium bowl until well combined. ' },
+      {text: 'Spoon mixture into the prepared dish. ' },
+      {text: 'Bake in the preheated oven until the top is golden brown and the center is just set, about 45 minutes. ', timerSeconds: 2700 },
+      {text: 'Serve and enjoy! ' },
     ],
   },
 ]
