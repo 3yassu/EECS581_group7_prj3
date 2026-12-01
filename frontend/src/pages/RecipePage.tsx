@@ -290,9 +290,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
     back: goToPreviousStep,
     'read step': readCurrentStep,
     'stop reading': stopReading,
-    next: nextStep,
-    back: previousStep,
-    repeat: repeatCurrentStep,
+    repeat: readCurrentStep,
     'show ingredients': showIngredients,
     'close ingredients': closeIngredients,
     'start timer': startTimer,
@@ -319,10 +317,9 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
         <h2 className="text-xl font-semibold">Voice controls</h2>
         <p aria-live="polite" className="mt-2">{voiceMessage}</p>
         <p className="mt-1 text-sm text-slate-600">
-          Commands: "next," "back," "read step," "stop reading," "start timer,"
-          "pause timer," "end timer," or "restart timer."
-          Commands: "next," "back," "repeat," "show ingredients," "close ingredients,"
-          "start timer," or "stop timer."
+          Commands: "next," "back," "read step," "repeat," "stop reading,"
+          "show ingredients," "close ingredients," "start timer," "pause timer,"
+          "end timer," "stop timer," or "restart timer."
         </p>
         {lastAction && <p aria-live="polite" className="mt-2 text-sm">{lastAction}</p>}
         {readStatus && <p aria-live="polite" className="mt-2 text-sm">{readStatus}</p>}
