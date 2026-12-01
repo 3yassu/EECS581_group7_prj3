@@ -5,6 +5,7 @@ const WAKE = 'hey chef';
 const COMMANDS = [
   'next',
   'back',
+  'repeat',
   'read step',
   'stop reading',
   'show ingredients',
