@@ -7,6 +7,8 @@ const COMMANDS = [
   'back',
   'read step',
   'stop reading',
+  'show ingredients',
+  'close ingredients',
   'restart timer',
   'start timer',
   'pause timer',
