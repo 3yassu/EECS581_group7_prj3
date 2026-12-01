@@ -98,6 +98,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
     deadline: null,
     visible: false,
   }
+  const [ingredientsOpen, setIngredientsOpen] = useState(true)
 
   useEffect(() => {
     try {
@@ -149,6 +150,16 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
   function goToPreviousStep() {
     setIsTimerModalOpen(false)
     previousStep()
+  }
+
+  function showIngredients() {
+    setIngredientsOpen(true)
+    setLastAction('Ingredients shown')
+  }
+
+  function closeIngredients() {
+    setIngredientsOpen(false)
+    setLastAction('Ingredients hidden')
   }
 
   function startTimer() {
@@ -257,6 +268,8 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
     next: goToNextStep,
     back: goToPreviousStep,
     repeat: repeatCurrentStep,
+    'show ingredients': showIngredients,
+    'close ingredients': closeIngredients,
     'start timer': startTimer,
     'pause timer': pauseTimer,
     'end timer': endTimer,
@@ -283,6 +296,8 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
         <p className="mt-1 text-sm text-slate-600">
           Commands: "next," "back," "repeat," "start timer," "pause timer,"
           "end timer," or "restart timer."
+          Commands: "next," "back," "repeat," "show ingredients," "close ingredients,"
+          "start timer," or "stop timer."
         </p>
         {lastAction && <p aria-live="polite" className="mt-2 text-sm">{lastAction}</p>}
       </section>
@@ -320,6 +335,24 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
       <ul className="list-disc pl-6">
         {recipe.ingredients.map((ing, i) => <li key={i}>{formatIngredient(ing)}</li>)}
       </ul>
+      <section aria-label="Ingredients" className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-xl font-semibold">Ingredients</h2>
+          <button
+            type="button"
+            onClick={ingredientsOpen ? closeIngredients : showIngredients}
+            aria-expanded={ingredientsOpen}
+            className="rounded-lg border border-slate-300 px-4 py-2"
+          >
+            {ingredientsOpen ? 'Close ingredients' : 'Show ingredients'}
+          </button>
+        </div>
+        {ingredientsOpen && (
+          <ul className="list-disc pl-6">
+            {recipe.ingredients.map((ing, i) => <li key={i}>{formatIngredient(ing)}</li>)}
+          </ul>
+        )}
+      </section>
 
       {step ? (
         <section className="flex flex-col gap-3 rounded-lg border border-slate-200 p-4">
