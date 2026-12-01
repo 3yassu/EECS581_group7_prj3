@@ -24,7 +24,7 @@ export function formatIngredient({ quantity, unit, name }: Ingredient): string {
   return [quantity, unit, name].filter((part) => part !== '').join(' ')
 }
 
-//hardcoded 
+//hardcoded
 export const RECIPES: Recipe[] = [
   {
     title: 'Thick-Cut Bacon in the Oven',
