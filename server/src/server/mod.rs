@@ -8,12 +8,12 @@ use std::{
 };
 
 mod request;
-use request::Request;
+pub use request::Request;
 mod response;
-use response::Response;
+pub use response::Response;
 mod method;
 mod error;
-use error::Result;
+pub use error::{Result, Error, ErrorKind};
 
 type BStr = Box<str>;
 
@@ -23,7 +23,6 @@ pub async fn init_server() -> Result<()>{
 	// Alternatively use port 0 to choose a random one
 	let socket = SocketAddrV4::new(Ipv4Addr::LOCALHOST, 8080);
 	let listener = TcpListener::bind(socket)?;
-	//println!("PORT: {}", listener.local_addr()?.port());
 	for stream in listener.incoming() {
 		let stream = stream?;
 		if let Err(err) = handle_connection(stream).await{ // gracefully logs connection errors

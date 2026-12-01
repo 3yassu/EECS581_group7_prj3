@@ -1,7 +1,5 @@
 use std::{
-	io::{BufRead, BufReader},
-	net::TcpStream, path::{Path, PathBuf},
-	collections::HashMap,
+	collections::HashMap, io::{BufRead, BufReader, Read}, net::TcpStream, path::{Path, PathBuf}
 };
 use super::{BStr, method::Method, error::{Error, Result, ErrorKind}};
 
@@ -43,7 +41,7 @@ impl Request {
 		Err(Error::new(ErrorKind::NotFound))
 	}
 
-	pub fn from_stream(stream: &TcpStream) -> Result<Self>{
+	pub fn from_stream<R: Read>(stream: R) -> Result<Self>{
 		let mut lines = BufReader::new(stream).lines();
 		let req_line =  lines.next().ok_or(Error::new(ErrorKind::InvalidRequest))??;
 		let parts: Vec<_> = req_line.split_whitespace().collect();
@@ -73,5 +71,9 @@ impl Request {
 
 	pub fn path(&self) -> &Path {
 		&self.path
+	}
+
+	pub fn headers(&self) -> &HashMap<BStr, BStr> {
+		&self.headers
 	}
 }

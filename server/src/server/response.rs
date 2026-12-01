@@ -37,7 +37,45 @@ impl From<Error> for Response {
 	}
 }
 
+pub struct Builder {
+	pub code: Option<u16>,
+	pub text: Option<BStr>,
+	pub headers: Vec<(BStr, BStr)>,
+	pub inner: Vec<u8>,
+}
+
+impl Builder {
+	pub fn status(mut self, code: u16, text: &str) -> Builder {
+		self.code = Some(code);
+		self.text = Some(text.into());
+		self
+	}
+
+	pub fn header(mut self, h1: &str, h2: &str) -> Builder {
+		self.headers.push((h1.into(), h2.into()));
+		self
+	}
+
+	pub fn build(self) -> Option<Response> {
+		Some(Response {
+			code: self.code?,
+			text: self.text?,
+			headers: self.headers,
+			inner: self.inner
+		})
+	}
+
+
+	pub fn new() -> Self {
+		Self{code: None, text: None, headers: Vec::new(), inner: Vec::new()}
+	}
+}
+
 impl Response {
+	pub fn builder() -> Builder {
+		Builder::new()
+	}
+
 	fn get_type(path: &Path) -> &'static str {
 	    match path.extension().and_then(std::ffi::OsStr::to_str) {
 	        Some("html") => "text/html",

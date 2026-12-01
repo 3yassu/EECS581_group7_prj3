@@ -10,4 +10,5 @@ path = "src/main.rs"
 [dependencies]
 heychef_scraper = { path = "../scraper" }
 smol = "2.0.2"
+mews = {version = "0.5.2", features = ["io_futures"]}
 #async-runtime = { path = "../runtime" }
