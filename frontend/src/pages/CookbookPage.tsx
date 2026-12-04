@@ -45,7 +45,13 @@ export default function CookbookPage() {
   const recipes = useRecipes()
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-8 px-6 py-16">
-      <h1 className="text-3xl font-bold">My Cookbook</h1>
+      <div className="flex justify-center items-center flex-col">
+        <h1 className="text-7xl font-bold p-10">Hey Chef!</h1>
+        <p className="text-3s font-bold">Compatible with:</p>
+        <div className="flex flex-row">
+          <img src="/img/allrecipes.png" className="w-50" alt="Allrecipes" />
+        </div>
+      </div>
       <ImportForm />
       <details className="rounded-lg border border-slate-200">
         <summary className="cursor-pointer px-4 py-3 font-medium">Create your own recipe</summary>

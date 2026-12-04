@@ -335,169 +335,175 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
         : 'Listening. Say "Hey Chef" to activate.'
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 px-6 py-16">
-      <Link to="/" className="text-indigo-600 underline">Back to cookbook</Link>
-      <h1 className="text-3xl font-bold">{recipe.title}</h1>
+    <>
+      <div
+        aria-hidden="true"
+        className={`voice-wake-border${voice.isAwake ? ' voice-wake-border--active' : ''}`}
+      />
+      <main className="mx-auto flex max-w-xl flex-col gap-4 px-6 py-16">
+        <Link to="/" className="text-indigo-600 underline">Back to cookbook</Link>
+        <h1 className="text-3xl font-bold">{recipe.title}</h1>
 
-      <section aria-label="Voice controls" className="rounded-lg border border-indigo-200 bg-indigo-50 p-4">
-        <h2 className="text-xl font-semibold">Voice controls</h2>
-        <p aria-live="polite" className="mt-2">{voiceMessage}</p>
-        <p className="mt-1 text-sm text-slate-600">
-          Commands: "next," "back," "repeat," "read step," "stop reading,"
-          "show ingredients," "close ingredients," "start timer," "pause timer,"
-          "end timer," "stop timer," or "restart timer."
-        </p>
-        {lastAction && <p aria-live="polite" className="mt-2 text-sm">{lastAction}</p>}
-        {readStatus && <p aria-live="polite" className="mt-2 text-sm">{readStatus}</p>}
-      </section>
-
-      {timer.visible && (
-        <section aria-label="Timer" className="rounded-lg border border-slate-200 p-4">
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Timer</h2>
-            <output aria-live="polite" className="text-3xl font-bold tabular-nums">
-              {formatTimer(timer.remaining)}
-            </output>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" onClick={startTimer} disabled={timer.running}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-white disabled:opacity-40">
-              Start
-            </button>
-            <button type="button" onClick={pauseTimer} disabled={!timer.running}
-              className="rounded-lg border border-slate-300 px-4 py-2 disabled:opacity-40">
-              Pause
-            </button>
-            <button type="button" onClick={restartTimer}
-              className="rounded-lg border border-slate-300 px-4 py-2">
-              Restart
-            </button>
-            <button type="button" onClick={endTimer}
-              className="rounded-lg border border-rose-300 px-4 py-2 text-rose-700">
-              End
-            </button>
-          </div>
+        <section aria-label="Voice controls" className="rounded-lg border border-indigo-200 bg-indigo-50 p-4">
+          <h2 className="text-xl font-semibold">Voice controls</h2>
+          <p aria-live="polite" className="mt-2">{voiceMessage}</p>
+          <p className="mt-1 text-sm text-slate-600">
+            Commands: "next," "back," "repeat," "read step," "stop reading,"
+            "show ingredients," "close ingredients," "start timer," "pause timer,"
+            "end timer," "stop timer," or "restart timer."
+          </p>
+          {lastAction && <p aria-live="polite" className="mt-2 text-sm">{lastAction}</p>}
+          {readStatus && <p aria-live="polite" className="mt-2 text-sm">{readStatus}</p>}
         </section>
-      )}
 
-      <section aria-label="Ingredients" className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold">Ingredients</h2>
-          <button
-            type="button"
-            onClick={ingredientsOpen ? closeIngredients : showIngredients}
-            aria-expanded={ingredientsOpen}
-            className="rounded-lg border border-slate-300 px-4 py-2"
-          >
-            {ingredientsOpen ? 'Close ingredients' : 'Show ingredients'}
-          </button>
-        </div>
-        {ingredientsOpen && (
-          <ul className="list-disc pl-6">
-            {recipe.ingredients.map((ing, i) => <li key={i}>{formatIngredient(ing)}</li>)}
-          </ul>
+        {timer.visible && (
+          <section aria-label="Timer" className="rounded-lg border border-slate-200 p-4">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Timer</h2>
+              <output aria-live="polite" className="text-3xl font-bold tabular-nums">
+                {formatTimer(timer.remaining)}
+              </output>
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" onClick={startTimer} disabled={timer.running}
+                className="rounded-lg bg-indigo-600 px-4 py-2 text-white disabled:opacity-40">
+                Start
+              </button>
+              <button type="button" onClick={pauseTimer} disabled={!timer.running}
+                className="rounded-lg border border-slate-300 px-4 py-2 disabled:opacity-40">
+                Pause
+              </button>
+              <button type="button" onClick={restartTimer}
+                className="rounded-lg border border-slate-300 px-4 py-2">
+                Restart
+              </button>
+              <button type="button" onClick={endTimer}
+                className="rounded-lg border border-rose-300 px-4 py-2 text-rose-700">
+                End
+              </button>
+            </div>
+          </section>
         )}
-      </section>
 
-      {step ? (
-        <section className="flex flex-col gap-3 rounded-lg border border-slate-200 p-4">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-            Step {stepIndex + 1} of {total}
-          </h2>
-          <p className="text-lg">{step.text}</p>
-          <div className="flex gap-2">
-            <button type="button" onClick={() => { goToPreviousStep(); setLastAction('previousStep() called') }} disabled={isFirst}
-              className="rounded-lg border border-slate-300 px-4 py-2 disabled:opacity-40">
-              Previous
-            </button>
-            <button type="button" onClick={() => { goToNextStep(); setLastAction('nextStep() called') }} disabled={isLast}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-white disabled:opacity-40">
-              Next
+        <section aria-label="Ingredients" className="flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-xl font-semibold">Ingredients</h2>
+            <button
+              type="button"
+              onClick={ingredientsOpen ? closeIngredients : showIngredients}
+              aria-expanded={ingredientsOpen}
+              className="rounded-lg border border-slate-300 px-4 py-2"
+            >
+              {ingredientsOpen ? 'Close ingredients' : 'Show ingredients'}
             </button>
           </div>
+          {ingredientsOpen && (
+            <ul className="list-disc pl-6">
+              {recipe.ingredients.map((ing, i) => <li key={i}>{formatIngredient(ing)}</li>)}
+            </ul>
+          )}
         </section>
-      ) : (
-        <p>This recipe has no steps.</p>
-      )}
 
-      {isTimerModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-6">
-          <form
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="timer-duration-title"
-            onSubmit={(event) => {
-              event.preventDefault()
-              confirmTimerDuration()
-            }}
-            className="flex w-full max-w-sm flex-col gap-4 rounded-xl bg-white p-6 shadow-xl"
-          >
-            <h2 id="timer-duration-title" className="text-xl font-semibold">
-              Set timer duration
+        {step ? (
+          <section className="flex flex-col gap-3 rounded-lg border border-slate-200 p-4">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+              Step {stepIndex + 1} of {total}
             </h2>
-            <p className="text-sm text-slate-600">
-              This step does not include a timer. Set a duration.
-            </p>
-            <div className="grid grid-cols-3 gap-3">
-              <label htmlFor="timer-hours" className="flex flex-col gap-1 text-sm">
-                Hours
-                <input
-                  id="timer-hours"
-                  type="number"
-                  min="0"
-                  step="1"
-                  autoFocus
-                  value={timerHoursDraft}
-                  onChange={(event) => setTimerHoursDraft(event.target.value)}
-                  className="min-w-0 rounded-lg border border-slate-300 px-3 py-2"
-                />
-              </label>
-              <label htmlFor="timer-minutes" className="flex flex-col gap-1 text-sm">
-                Minutes
-                <input
-                  id="timer-minutes"
-                  type="number"
-                  min="0"
-                  max="59"
-                  step="1"
-                  value={timerMinutesDraft}
-                  onChange={(event) => setTimerMinutesDraft(event.target.value)}
-                  className="min-w-0 rounded-lg border border-slate-300 px-3 py-2"
-                />
-              </label>
-              <label htmlFor="timer-seconds" className="flex flex-col gap-1 text-sm">
-                Seconds
-                <input
-                  id="timer-seconds"
-                  type="number"
-                  min="0"
-                  max="59"
-                  step="1"
-                  value={timerSecondsDraft}
-                  onChange={(event) => setTimerSecondsDraft(event.target.value)}
-                  className="min-w-0 rounded-lg border border-slate-300 px-3 py-2"
-                />
-              </label>
-            </div>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setIsTimerModalOpen(false)}
-                className="rounded-lg border border-slate-300 px-4 py-2"
-              >
-                Cancel
+            <p className="text-lg">{step.text}</p>
+            <div className="flex gap-2">
+              <button type="button" onClick={() => { goToPreviousStep(); setLastAction('previousStep() called') }} disabled={isFirst}
+                className="rounded-lg border border-slate-300 px-4 py-2 disabled:opacity-40">
+                Previous
               </button>
-              <button
-                type="submit"
-                className="rounded-lg bg-indigo-600 px-4 py-2 text-white"
-              >
-                Start timer
+              <button type="button" onClick={() => { goToNextStep(); setLastAction('nextStep() called') }} disabled={isLast}
+                className="rounded-lg bg-indigo-600 px-4 py-2 text-white disabled:opacity-40">
+                Next
               </button>
             </div>
-          </form>
-        </div>
-      )}
-    </main>
+          </section>
+        ) : (
+          <p>This recipe has no steps.</p>
+        )}
+
+        {isTimerModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-6">
+            <form
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="timer-duration-title"
+              onSubmit={(event) => {
+                event.preventDefault()
+                confirmTimerDuration()
+              }}
+              className="flex w-full max-w-sm flex-col gap-4 rounded-xl bg-white p-6 shadow-xl"
+            >
+              <h2 id="timer-duration-title" className="text-xl font-semibold">
+                Set timer duration
+              </h2>
+              <p className="text-sm text-slate-600">
+                This step does not include a timer. Set a duration.
+              </p>
+              <div className="grid grid-cols-3 gap-3">
+                <label htmlFor="timer-hours" className="flex flex-col gap-1 text-sm">
+                  Hours
+                  <input
+                    id="timer-hours"
+                    type="number"
+                    min="0"
+                    step="1"
+                    autoFocus
+                    value={timerHoursDraft}
+                    onChange={(event) => setTimerHoursDraft(event.target.value)}
+                    className="min-w-0 rounded-lg border border-slate-300 px-3 py-2"
+                  />
+                </label>
+                <label htmlFor="timer-minutes" className="flex flex-col gap-1 text-sm">
+                  Minutes
+                  <input
+                    id="timer-minutes"
+                    type="number"
+                    min="0"
+                    max="59"
+                    step="1"
+                    value={timerMinutesDraft}
+                    onChange={(event) => setTimerMinutesDraft(event.target.value)}
+                    className="min-w-0 rounded-lg border border-slate-300 px-3 py-2"
+                  />
+                </label>
+                <label htmlFor="timer-seconds" className="flex flex-col gap-1 text-sm">
+                  Seconds
+                  <input
+                    id="timer-seconds"
+                    type="number"
+                    min="0"
+                    max="59"
+                    step="1"
+                    value={timerSecondsDraft}
+                    onChange={(event) => setTimerSecondsDraft(event.target.value)}
+                    className="min-w-0 rounded-lg border border-slate-300 px-3 py-2"
+                  />
+                </label>
+              </div>
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsTimerModalOpen(false)}
+                  className="rounded-lg border border-slate-300 px-4 py-2"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-lg bg-indigo-600 px-4 py-2 text-white"
+                >
+                  Start timer
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+      </main>
+    </>
   )
 }
 
