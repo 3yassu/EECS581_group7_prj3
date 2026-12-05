@@ -406,11 +406,11 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
           </h2>
           <p className="text-lg">{step.text}</p>
           <div className="flex gap-2">
-            <button type="button" onClick={() => { goToPreviousStep(); setLastAction('previousStep() called') }} disabled={isFirst}
+            <button type="button" onClick={goToPreviousStep} disabled={isFirst}
               className="rounded-lg border border-slate-300 px-4 py-2 disabled:opacity-40">
               Previous
             </button>
-            <button type="button" onClick={() => { goToNextStep(); setLastAction('nextStep() called') }} disabled={isLast}
+            <button type="button" onClick={goToNextStep} disabled={isLast}
               className="rounded-lg bg-indigo-600 px-4 py-2 text-white disabled:opacity-40">
               Next
             </button>
