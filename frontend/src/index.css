@@ -25,6 +25,23 @@
   transition: opacity 300ms ease, transform 650ms cubic-bezier(.22, 1, .36, 1);
 }
 
+.info-card {
+  position: fixed;
+  z-index: 50;
+  display: block;
+  width: 100%;
+  padding: 1em;
+}
+
+.info-card--shown {
+  position: fixed;
+  z-index: 50;
+  background-color: whitesmoke;
+  border: solid;
+  border-radius: 5px;
+  display: block;
+}
+
 .voice-wake-border--active {
   opacity: 1;
   transform: scale(1);

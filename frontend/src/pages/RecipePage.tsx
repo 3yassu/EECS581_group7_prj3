@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { useRecipeVoice, type RecipeVoiceCommand } from '../hooks/useRecipeVoice'
 import { useRecipes } from '../hooks/useRecipe'
 import { useRecipeSteps } from '../hooks/useRecipeSteps'
 import { formatIngredient, type Recipe } from '../types/recipe'
+import { FaX } from "react-icons/fa6";
+import { CgInfo } from "react-icons/cg";
+import { IoChevronBack } from "react-icons/io5";
 
 type StepTimerState = {
   duration: number
@@ -101,6 +104,8 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
     visible: false,
   }
   const [ingredientsOpen, setIngredientsOpen] = useState(true)
+  const [infoCardOpen, setInfoCardOpen] = useState(true)
+  const navigate = useNavigate();
 
   useEffect(() => {
     try {
@@ -353,7 +358,62 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
         className={`voice-wake-border${voice.isAwake ? ' voice-wake-border--active' : ''}`}
       />
       <main className="mx-auto flex max-w-xl flex-col gap-4 px-6 py-16">
-        <Link to="/" className="text-indigo-600 underline">Back to cookbook</Link>
+        {infoCardOpen && (
+          <div className={`info-card info-card--shown max-w-xl mx-auto`}>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                aria-label="Close welcome information"
+                onClick={() => setInfoCardOpen(false)}
+                className="rounded p-1 hover:bg-slate-200"
+              >
+                <FaX size={24}/>
+              </button>
+            </div>
+            <h1 className="text-3xl font-bold">Welcome to Hey Chef!</h1>
+            <p className="mt-1 text-md py-2">
+              Welcome to Hey Chef, your all in one hands-free cooking companion.
+              Just say <b className="text-indigo-700">"Hey Chef"</b> to start using commands:
+            </p>
+              <ul className="list-disc pl-6 text-md">
+                <li>Next Step</li>
+                <li>Previous Step</li>
+                <li>Show Ingredients</li>
+                <li>Close Ingredients</li>
+                <li>Start Timer <span className="text-slate-600">(Gets Step Time)</span></li>
+                <li>Pause Timer</li>
+                <li>Stop Timer</li>
+                <li>Restart Timer</li>
+              </ul>
+              <div className="py-2">
+                Try it by saying <b>"Hey Chef, Close Info"</b>
+              </div>
+          </div>
+        )}
+        
+        <div className="flex flex-row">
+          <div className="flex flex-row grow">
+             <button
+                type="button"
+                aria-label="Back to home"
+                onClick={(() => navigate('/'))}
+                className="rounded p-1 bg-slate-100 hover:bg-slate-200"
+              >
+                <IoChevronBack size={36} color="#56606e" />
+              </button>
+          </div>
+          <div className="flex flex-row justify-end grow">
+            <button
+                type="button"
+                aria-label="Open info"
+                onClick={() => setInfoCardOpen(true)}
+                className="rounded p-1 bg-slate-100 hover:bg-slate-200"
+              >
+            <CgInfo size={36} />
+            </button>
+          </div>
+        </div>
+
         <h1 className="text-3xl font-bold">{recipe.title}</h1>
 
         
