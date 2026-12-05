@@ -11,14 +11,12 @@ export function parseHttpUrl(text: string): URL | null {
 }
 
 export async function importRecipe(url: string): Promise<SavedRecipe> {
-  const response = await fetch(`/api/scrapeURL?url=${encodeURIComponent(url)}`)
-  const json: unknown = await response.json().catch(() => null)
-  console.log('scrapeURL response', response.status, json)
+  const response = await fetch(`/api/import?url=${encodeURIComponent(url)}`)
   if (!response.ok) {
-    const message = isRecord(json) && typeof json.error === 'string' ? json.error : response.statusText
-    throw new Error(`Import failed: ${message}`)
+    throw new Error(`Import failed: ${response.statusText}`)
   }
 
+  const json: unknown = await response.json()
   const recipe = recipeFromScraped(json, url)
   if (!recipe) {
     throw new Error('The backend returned an invalid recipe')
@@ -45,8 +43,7 @@ function toIngredient(raw: unknown): Ingredient | null {
   if (Array.isArray(raw) && raw.length === 3) {
     unit = raw[TUPLE.unit]; quantity = raw[TUPLE.quantity]; name = raw[TUPLE.name]
   } else if (isRecord(raw)) {
-    // The scraper omits quantity/unit when a recipe doesn't list them.
-    ({ quantity = '', unit = '', name } = raw)
+    ({ quantity, unit, name } = raw)
   } else {
     return null
   }
@@ -59,9 +56,7 @@ function toStep(raw: unknown): RecipeStep | null {
   const text = typeof raw === 'string' ? raw : isRecord(raw) && typeof raw.text === 'string' ? raw.text : null
   if (text === null) return null
   const cleaned = cleanText(text)
-  if (cleaned === '') return null
-  const timerSeconds = isRecord(raw) && typeof raw.timerSeconds === 'number' ? raw.timerSeconds : undefined
-  return { text: cleaned, timerSeconds }
+  return cleaned === '' ? null : { text: cleaned }
 }
 
 // JSON to recipe
@@ -80,7 +75,5 @@ export function recipeFromScraped(raw: unknown, sourceUrl: string): Recipe | nul
     const step = toStep(item)
     if (step !== null) steps.push(step)
   }
-  const servings = typeof raw.servings === 'number' ? raw.servings : undefined
-  const totalTimeMinutes = typeof raw.totalTimeMinutes === 'number' ? raw.totalTimeMinutes : undefined
-  return { title: cleanText(raw.title), sourceUrl, servings, totalTimeMinutes, ingredients, steps }
+  return { title: cleanText(raw.title), sourceUrl, ingredients, steps }
 }

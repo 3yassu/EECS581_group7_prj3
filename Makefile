@@ -3,7 +3,7 @@
 all: run
 
 build:
-	docker compose build --no-cache
+	npm --prefix frontend run build
 
 run: build
 	cd server && cargo run

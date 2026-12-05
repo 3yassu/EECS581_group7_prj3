@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { useRecipes } from '../hooks/useRecipe'
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
@@ -11,10 +11,8 @@ import { TbBowlSpoonFilled } from "react-icons/tb";
 function ImportForm() {
   const [url, setUrl] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
-  const navigate = useNavigate()
 
-  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     const parsed = parseHttpUrl(url)
     if (parsed === null) {
@@ -22,16 +20,7 @@ function ImportForm() {
       return
     }
     setError(null)
-    setLoading(true)
-    try {
-      const saved = await importRecipe(parsed.href)
-      navigate(`/recipe/${saved.slug}`)
-    } catch (err) {
-      console.error('Recipe import failed:', err)
-      setError(err instanceof Error ? err.message : 'Import failed.')
-    } finally {
-      setLoading(false)
-    }
+    importRecipe(parsed.href)
   }
 
   return (
@@ -45,10 +34,9 @@ function ImportForm() {
           placeholder='Import a Recipe URL ( https://... )'
           className="flex-1 rounded-lg border border-slate-300 px-3 py-2"
         />
-        <button type="submit" 
-          disabled={loading}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700">
+        <button type="submit" className="rounded-lg bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700">
           <TbBowlSpoonFilled />
+        </button>
       </div>
       {error && <p role="alert" className="text-rose-600">{error}</p>}
     </form>

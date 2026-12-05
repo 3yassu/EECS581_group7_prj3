@@ -73,20 +73,15 @@ impl From<serde_json::Error> for ScraperError {
 pub type Result<T> = std::result::Result<T, ScraperError>;
 
 // Owns its own tokio runtime so callers don't need one; returns the scraped recipe as a JSON string.
-pub fn run(recipe_url: &str) -> Result<String> {
-    // Reject before launching a browser so only http(s) pages on supported sites are ever visited.
-    let is_http = recipe_url.starts_with("https://") || recipe_url.starts_with("http://");
-    if !is_http || tags(recipe_url).is_empty() {
-        return Err(ScraperError::UnsupportedSite(recipe_url.to_string()));
-    }
+pub fn run() -> Result<String> {
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()
         .map_err(ScraperError::Runtime)?;
-    runtime.block_on(run_async(recipe_url))
+    runtime.block_on(run_async())
 }
 
-async fn run_async(recipe_url: &str) -> Result<String> {
+async fn run_async() -> Result<String> {
     let webdriver_url = std::env::var("WEBDRIVER_URL")
         .unwrap_or_else(|_| "http://localhost:4444".to_string());
 
@@ -102,7 +97,7 @@ async fn run_async(recipe_url: &str) -> Result<String> {
     
     driver.maximize_window().await?;
 
-    let scrape_result = scrape(&driver, recipe_url).await;
+    let scrape_result = scrape(&driver, "https://www.allrecipes.com/savory-dutch-baby-recipe-12148516").await;
     let quit_result = driver.quit().await;
     let recipe = scrape_result??;
     quit_result?;
