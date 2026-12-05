@@ -1,8 +1,5 @@
-use std::{
-	io::{BufRead, BufReader},
-	net::TcpStream,
-	collections::HashMap,
-};
+use std::collections::HashMap;
+use smol::{io::BufReader, net::TcpStream, prelude::*};
 use super::{BStr, method::Method, error::{Error, Result, ErrorKind}};
 
 
@@ -18,7 +15,7 @@ pub struct Request {
 
 impl Request {
 
-	fn percent_decode(s: &str) -> Result<BStr> {
+	fn query_decode(s: &str) -> Result<BStr> {
 		let mut decoded: Vec<u8> = Vec::new();
 		let bytes = s.as_bytes();
 		let mut i = 0;
@@ -54,16 +51,20 @@ impl Request {
 				continue;
 			}
 			let (key, value) = kv.split_once('=').unwrap_or((kv, ""));
-			query.insert(Request::percent_decode(key)?, Request::percent_decode(value)?);
+			query.insert(Request::query_decode(key)?, Request::query_decode(value)?);
 		}
 		Ok(query)
 	}
 
-	pub fn from_stream(stream: &TcpStream) -> Result<Self>{
-		let mut lines = BufReader::new(stream).lines();
-		let req_line =  lines.next().ok_or(Error::new(ErrorKind::InvalidRequest))??;
-		let parts: Vec<_> = req_line.split_whitespace().collect();
+	pub async fn from_stream(stream: &mut TcpStream) -> Result<Self>{
+		let mut reader = BufReader::new(stream);
 
+		let mut req_line = String::new();
+		if reader.read_line(&mut req_line).await? == 0 {
+			return Err(Error::new(ErrorKind::InvalidRequest));
+		}
+
+		let parts: Vec<_> = req_line.split_whitespace().collect();
 		if parts.len() != 3 {
 			return Err(Error::new(ErrorKind::InvalidRequest));
 		}
@@ -72,17 +73,16 @@ impl Request {
 		let (path_str, query_str) = parts[1].split_once('?').unwrap_or((parts[1], ""));
 		let query = Request::parse_query(query_str)?;
 		let path = path_str.into();
-		// Errorchecking for the version
 		let vers = parts[2].into();
 
-		// Since lines is used by_ref, it will still be usable after headers is set, better yet 
-		// it SHOULD be placed either ON the message_body's first line or just before it
-		let headers = 
-			lines.by_ref().map_while(|r| {
-				let s = r.ok()?;
-				s.split_once(':')
-					.map(|(k, v)| (k.trim().into(), v.trim().into()))
-			}).collect();
+		let mut headers = HashMap::new();
+		let mut line = String::new();
+		loop {
+			line.clear();
+			if reader.read_line(&mut line).await? == 0 { break; }
+			let Some((k, v)) = line.split_once(':') else { break };
+			headers.insert(k.trim().into(), v.trim().into());
+		}
 		Ok(Self {method, path, headers, query, vers})
 
 	}
