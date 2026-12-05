@@ -345,13 +345,6 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
     'restart timer': restartTimer,
   }
   const voice = useRecipeVoice((command) => demoCommandHandlers[command]())
-  const voiceMessage = voice.status === 'loading'
-    ? 'Loading voice recognition...'
-    : voice.status === 'error'
-      ? `Voice recognition unavailable: ${voice.error ?? 'Unknown error'}`
-      : voice.isAwake
-        ? 'Wake word heard. Say a command within 6 seconds.'
-        : 'Listening. Say "Hey Chef" to activate.'
 
   return (
     <>
@@ -363,8 +356,9 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
         <Link to="/" className="text-indigo-600 underline">Back to cookbook</Link>
         <h1 className="text-3xl font-bold">{recipe.title}</h1>
 
-        {/*
+        
         <section aria-label="Voice controls" className="rounded-lg border border-indigo-200 bg-indigo-50 p-4">
+          {/*
           <h2 className="text-xl font-semibold">Voice controls</h2>
           <p aria-live="polite" className="mt-2">{voiceMessage}</p>
           <p className="mt-1 text-sm text-slate-600">
@@ -372,10 +366,10 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
             "show ingredients," "close ingredients," "start timer," "pause timer,"
             "end timer," "stop timer," or "restart timer."
           </p>
+          */}
           {lastAction && <p aria-live="polite" className="mt-2 text-sm">{lastAction}</p>}
           {readStatus && <p aria-live="polite" className="mt-2 text-sm">{readStatus}</p>}
         </section>
-        */}
         {timer.visible && (
           <section aria-label="Timer" className="rounded-lg border border-slate-200 p-4">
             <div className="flex items-center justify-between gap-4">
