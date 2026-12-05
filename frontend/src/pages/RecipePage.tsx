@@ -177,6 +177,16 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
     setLastAction('Ingredients hidden')
   }
 
+  function showInfo() {
+    setInfoCardOpen(true)
+    setLastAction('Info shown')
+  }
+
+  function closeInfo() {
+    setInfoCardOpen(false)
+    setLastAction('Info hidden')
+  }
+
   function startTimer() {
     cancelReading()
     if (timer.duration <= 0) {
@@ -342,7 +352,11 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
     'read step': readCurrentStep,
     'stop reading': stopReading,
     'show ingredients': showIngredients,
+    'open ingredients': showIngredients,
     'close ingredients': closeIngredients,
+    'show info': showInfo,
+    'open info': showInfo,
+    'close info': closeInfo,
     'start timer': startTimer,
     'pause timer': pauseTimer,
     'end timer': endTimer,
@@ -364,7 +378,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
               <button
                 type="button"
                 aria-label="Close welcome information"
-                onClick={() => setInfoCardOpen(false)}
+                onClick={closeInfo}
                 className="rounded p-1 hover:bg-slate-200"
               >
                 <FaX size={24}/>
@@ -406,7 +420,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
             <button
                 type="button"
                 aria-label="Open info"
-                onClick={() => setInfoCardOpen(true)}
+                onClick={showInfo}
                 className="rounded p-1 bg-slate-100 hover:bg-slate-200"
               >
             <CgInfo size={36} />

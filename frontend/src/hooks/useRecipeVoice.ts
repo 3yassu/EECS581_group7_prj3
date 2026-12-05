@@ -9,12 +9,16 @@ const COMMANDS = [
   'read step',
   'stop reading',
   'show ingredients',
+  'open ingredients',
   'close ingredients',
   'restart timer',
   'start timer',
   'pause timer',
   'end timer',
   'stop timer',
+  'show info',
+  'open info',
+  'close info'
 ] as const;
 const GRAMMAR = [WAKE, ...COMMANDS, '[unk]']; // [unk] absorbs everything else
 const AWAKE_MS = 6000;
