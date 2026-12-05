@@ -141,14 +141,14 @@ async fn scrape(driver: &WebDriver, recipe_url: &str) -> WebDriverResult<Result<
     let html = driver.source().await?;
     let title = find_all_between(&html, site_tags.title_start, site_tags.title_end)
         .first()
-        .map(|value| value.trim().to_string())
+        .map(|value| clean_text(value))
         .unwrap_or_default();
     let servings = find_all_between(&html, site_tags.servings_start, site_tags.servings_end)
         .first()
-        .and_then(|value| parse_leading_number(value.trim()));
+        .and_then(|value| parse_leading_number(&clean_text(value)));
     let total_time_minutes = find_all_between(&html, site_tags.time_start, site_tags.time_end)
         .first()
-        .and_then(|value| parse_minutes(value.trim()));
+        .and_then(|value| parse_minutes(&clean_text(value)));
     let ingredients_html = html_selector(&html, site_tags.ingredients_start, site_tags.ingredients_end);
     let steps_html = html_selector(&html, site_tags.steps_start, site_tags.steps_end);
     let ingredients = ingredient_selector(&ingredients_html, &site_tags);
@@ -175,10 +175,17 @@ async fn scrape(driver: &WebDriver, recipe_url: &str) -> WebDriverResult<Result<
 
 fn find_all_between<'a>(html: &'a str, start_tag: &str, end_tag: &str) -> Vec<&'a str> {
     let mut matches = Vec::new();
+    if start_tag.is_empty() {
+        return matches;
+    }
     let mut rest = html;
 
     while let Some(start_index) = rest.find(start_tag) {
         let after_start = &rest[start_index + start_tag.len()..];
+        if end_tag.is_empty() {
+            matches.push(after_start);
+            break;
+        }
         let Some(end_index) = after_start.find(end_tag) else {
             break;
         };
@@ -193,8 +200,33 @@ fn html_selector(file: &str, start_tag: &str, end_tag: &str) -> String {
     find_all_between(file, start_tag, end_tag).concat()
 }
 
+// Drops inline markup (e.g. <strong>, <span>) and collapses whitespace, leaving just the visible text.
+fn clean_text(value: &str) -> String {
+    // A start tag that ends mid-element (e.g. at an attribute) leaves the rest of that opening tag first; skip it.
+    let value = match (value.find('>'), value.find('<')) {
+        (Some(gt), lt) if lt.map_or(true, |lt| gt < lt) => &value[gt + 1..],
+        _ => value,
+    };
+    let mut text = String::with_capacity(value.len());
+    let mut in_tag = false;
+    for ch in value.chars() {
+        match ch {
+            '<' => in_tag = true,
+            '>' if in_tag => in_tag = false,
+            _ if !in_tag => text.push(ch),
+            _ => {}
+        }
+    }
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
 // Extracts the leading run of digits as a number, ignoring any trailing unit text (e.g. "6 servings" -> 6).
+// A single label word in front is allowed (e.g. "Serves 6").
 fn parse_leading_number(value: &str) -> Option<u32> {
+    let value = match value.split_once(char::is_whitespace) {
+        Some((label, rest)) if label.chars().all(char::is_alphabetic) => rest.trim_start(),
+        _ => value,
+    };
     let digits: String = value.chars().take_while(|ch| ch.is_ascii_digit()).collect();
     digits.parse().ok()
 }
@@ -209,7 +241,7 @@ fn parse_minutes(value: &str) -> Option<u32> {
         let Some(unit) = tokens.peek() else { continue };
         let unit = unit.to_ascii_lowercase();
 
-        if unit.starts_with("hr") {
+        if unit.starts_with("hr") || unit.starts_with("hour") {
             total += amount * 60;
             found_any = true;
         } else if unit.starts_with("min") {
@@ -230,16 +262,20 @@ pub fn ingredient_selector(html: &str, tags: &SiteTags) -> Vec<Ingredient> {
         .map(|item| {
             let quantity = find_all_between(item, quantity_start, quantity_end)
                 .first()
-                .map(|value| value.trim().to_string())
+                .map(|value| clean_text(value))
                 .filter(|value| !value.is_empty());
             let unit = find_all_between(item, unit_start, unit_end)
                 .first()
-                .map(|value| value.trim().to_string())
+                .map(|value| clean_text(value))
                 .filter(|value| !value.is_empty());
-            let name = find_all_between(item, name_start, name_end)
+            // Items with no marked-up name (e.g. Delish's "Cooking spray") use the whole item text,
+            // which already includes any quantity and unit.
+            let Some(name) = find_all_between(item, name_start, name_end)
                 .first()
-                .map(|value| value.trim().to_string())
-                .unwrap_or_default();
+                .map(|value| clean_text(value))
+            else {
+                return Ingredient { quantity: None, unit: None, name: clean_text(item) };
+            };
 
             Ingredient { quantity, unit, name }
         })
@@ -252,7 +288,7 @@ pub fn steps_selector(html: &str, tags: &SiteTags) -> Vec<String> {
 
     find_all_between(html, step_start, step_end)
         .into_iter()
-        .map(|step| step.trim().to_string())
+        .map(clean_text)
         .collect()
 }
 

@@ -47,8 +47,9 @@ function ImportForm() {
         />
         <button type="submit" 
           disabled={loading}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700">
+          className={`rounded-lg px-4 py-2 text-white hover:bg-indigo-700 ${ loading ? ' bg-indigo-200' : ' bg-indigo-600'}`}>
           <TbBowlSpoonFilled />
+        </button>
       </div>
       {error && <p role="alert" className="text-rose-600">{error}</p>}
     </form>
