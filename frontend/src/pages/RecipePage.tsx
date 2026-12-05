@@ -373,7 +373,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
       />
       <main className="mx-auto flex max-w-xl flex-col gap-4 px-6 py-16">
         {infoCardOpen && (
-          <div className={`info-card info-card--shown max-w-xl mx-auto`}>
+          <div className="info-card info-card--shown inset-x-6 mx-auto max-w-[33rem]">
             <div className="flex justify-end">
               <button
                 type="button"
