@@ -85,8 +85,6 @@ function loadStepTimers(storageKey: string, recipe: Recipe): Record<number, Step
 function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string }) {
   const { stepIndex, step, total, isFirst, isLast, nextStep, previousStep, goToStep } =
     useRecipeSteps(recipe)
-  const [lastAction, setLastAction] = useState<string | null>(null)
-  const [readStatus, setReadStatus] = useState<string | null>(null)
   const activeUtterance = useRef<SpeechSynthesisUtterance | null>(null)
   const timerStorageKey = `cookbook:timers:v1:${recipeSlug}`
   const [stepTimers, setStepTimers] = useState<Record<number, StepTimerState>>(
@@ -152,7 +150,6 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
   function cancelReading() {
     activeUtterance.current = null
     if ('speechSynthesis' in window) window.speechSynthesis.cancel()
-    setReadStatus(null)
   }
 
   function goToNextStep() {
@@ -169,22 +166,22 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
 
   function showIngredients() {
     setIngredientsOpen(true)
-    setLastAction('Ingredients shown')
+    console.log('Ingredients shown')
   }
 
   function closeIngredients() {
     setIngredientsOpen(false)
-    setLastAction('Ingredients hidden')
+    console.log('Ingredients hidden')
   }
 
   function showInfo() {
     setInfoCardOpen(true)
-    setLastAction('Info shown')
+    console.log('Info shown')
   }
 
   function closeInfo() {
     setInfoCardOpen(false)
-    setLastAction('Info hidden')
+    console.log('Info hidden')
   }
 
   function startTimer() {
@@ -203,7 +200,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
       running: true,
       visible: true,
     })
-    setLastAction('Timer started')
+    console.log('Timer started')
   }
 
   function pauseTimer() {
@@ -212,13 +209,13 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
       ? timer.remaining
       : Math.max(0, Math.ceil((timer.deadline - Date.now()) / 1000))
     updateTimer({ deadline: null, remaining, running: false })
-    setLastAction('Timer paused')
+    console.log('Timer paused')
   }
 
   function endTimer() {
     cancelReading()
     updateTimer({ deadline: null, running: false, remaining: 0, visible: false })
-    setLastAction('Timer ended')
+    console.log('Timer ended')
   }
 
   function restartTimer() {
@@ -236,7 +233,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
       running: true,
       visible: true,
     })
-    setLastAction('Timer restarted')
+    console.log('Timer restarted')
   }
 
   function confirmTimerDuration() {
@@ -251,7 +248,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
       !validWholeNumber(minutesText) ||
       !validWholeNumber(secondsText)
     ) {
-      setLastAction('Enter whole numbers for hours, minutes, and seconds.')
+      console.log('Enter whole numbers for hours, minutes, and seconds.')
       return
     }
 
@@ -259,13 +256,13 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
     const minutes = Number(minutesText)
     const seconds = Number(secondsText)
     if (minutes > 59 || seconds > 59) {
-      setLastAction('Minutes and seconds must be less than 60.')
+      console.log('Minutes and seconds must be less than 60.')
       return
     }
 
     const duration = hours * 3600 + minutes * 60 + seconds
     if (!Number.isSafeInteger(duration) || duration <= 0) {
-      setLastAction('Enter a duration greater than 0 seconds.')
+      console.log('Enter a duration greater than 0 seconds.')
       return
     }
 
@@ -277,7 +274,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
       visible: true,
     })
     setIsTimerModalOpen(false)
-    setLastAction('Timer started')
+    console.log('Timer started')
   }
 
   function formatTimer(seconds: number) {
@@ -293,12 +290,12 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
   function readCurrentStep() {
     cancelReading()
     if (!step) {
-      setReadStatus('There is no step to read.')
+      console.log('There is no step to read.')
       return
     }
 
     if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
-      setReadStatus('Read-aloud is unavailable in this browser.')
+      console.log('Read-aloud is unavailable in this browser.')
       return
     }
 
@@ -309,17 +306,17 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
     utterance.onend = () => {
       if (activeUtterance.current === utterance) {
         activeUtterance.current = null
-        setReadStatus(null)
+        console.log(null)
       }
     }
     utterance.onerror = () => {
       if (activeUtterance.current === utterance) {
         activeUtterance.current = null
-        setReadStatus('Could not read this step aloud.')
+        console.log('Could not read this step aloud.')
       }
     }
     window.speechSynthesis.speak(utterance)
-    setReadStatus(`Reading step ${stepIndex + 1}`)
+    console.log(`Reading step ${stepIndex + 1}`)
   }
 
   function stopReading() {
@@ -430,20 +427,6 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
 
         <h1 className="text-3xl font-bold">{recipe.title}</h1>
 
-        
-        <section aria-label="Voice controls" className="rounded-lg border border-indigo-200 bg-indigo-50 p-4">
-          {/*
-          <h2 className="text-xl font-semibold">Voice controls</h2>
-          <p aria-live="polite" className="mt-2">{voiceMessage}</p>
-          <p className="mt-1 text-sm text-slate-600">
-            Commands: "next," "back," "repeat," "read step," "stop reading,"
-            "show ingredients," "close ingredients," "start timer," "pause timer,"
-            "end timer," "stop timer," or "restart timer."
-          </p>
-          */}
-          {lastAction && <p aria-live="polite" className="mt-2 text-sm">{lastAction}</p>}
-          {readStatus && <p aria-live="polite" className="mt-2 text-sm">{readStatus}</p>}
-        </section>
         {timer.visible && (
           <section aria-label="Timer" className="rounded-lg border border-slate-200 p-4">
             <div className="flex items-center justify-between gap-4">
@@ -509,11 +492,11 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
             </h2>
             <p className="text-2xl">{step.text}</p>
             <div className="flex gap-2">
-              <button type="button" onClick={() => { goToPreviousStep(); setLastAction('previousStep() called') }} disabled={isFirst}
+              <button type="button" onClick={() => { goToPreviousStep(); console.log('previousStep() called') }} disabled={isFirst}
                 className="rounded-lg border border-slate-300 px-4 py-2 disabled:opacity-40">
                 Previous
               </button>
-              <button type="button" onClick={() => { goToNextStep(); setLastAction('nextStep() called') }} disabled={isLast}
+              <button type="button" onClick={() => { goToNextStep(); console.log('nextStep() called') }} disabled={isLast}
                 className="rounded-lg bg-indigo-600 px-4 py-2 text-white disabled:opacity-40">
                 Next
               </button>
