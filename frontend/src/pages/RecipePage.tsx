@@ -16,6 +16,14 @@ type StepTimerState = {
   visible: boolean
 }
 
+function deadlineAfter(seconds: number) {
+  return Date.now() + seconds * 1000
+}
+
+function secondsUntil(deadline: number) {
+  return Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
@@ -195,7 +203,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
     }
     const remaining = timer.remaining > 0 ? timer.remaining : timer.duration
     updateTimer({
-      deadline: Date.now() + remaining * 1000,
+      deadline: deadlineAfter(remaining),
       remaining,
       running: true,
       visible: true,
@@ -207,7 +215,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
     cancelReading()
     const remaining = timer.deadline === null
       ? timer.remaining
-      : Math.max(0, Math.ceil((timer.deadline - Date.now()) / 1000))
+      : secondsUntil(timer.deadline)
     updateTimer({ deadline: null, remaining, running: false })
     console.log('Timer paused')
   }
@@ -228,7 +236,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
       return
     }
     updateTimer({
-      deadline: Date.now() + timer.duration * 1000,
+      deadline: deadlineAfter(timer.duration),
       remaining: timer.duration,
       running: true,
       visible: true,
@@ -270,7 +278,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
       duration,
       remaining: duration,
       running: true,
-      deadline: Date.now() + duration * 1000,
+      deadline: deadlineAfter(duration),
       visible: true,
     })
     setIsTimerModalOpen(false)
