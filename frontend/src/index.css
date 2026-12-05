@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+@theme {
+  --font-serif: "DM Serif Text", ui-serif, Georgia, serif;
+}
+
+@layer base {
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-serif);
+  }
+}
+
 .voice-wake-border {
   position: fixed;
   z-index: 40;
@@ -35,3 +45,4 @@
     animation: none;
   }
 }
+

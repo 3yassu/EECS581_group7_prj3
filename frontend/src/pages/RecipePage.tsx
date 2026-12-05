@@ -80,7 +80,7 @@ function loadStepTimers(storageKey: string, recipe: Recipe): Record<number, Step
 }
 
 function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string }) {
-  const { stepIndex, step, total, isFirst, isLast, nextStep, previousStep } =
+  const { stepIndex, step, total, isFirst, isLast, nextStep, previousStep, goToStep } =
     useRecipeSteps(recipe)
   const [lastAction, setLastAction] = useState<string | null>(null)
   const [readStatus, setReadStatus] = useState<string | null>(null)
@@ -311,6 +311,25 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
     cancelReading()
   }
 
+  function stepsButtons(count: number) {
+    return Array.from({ length: count }, (_, index) => (
+      <button
+        key={index}
+        type="button"
+        aria-label={`Go to step ${index + 1}`}
+        aria-current={index === stepIndex ? 'step' : undefined}
+        onClick={() => {
+          cancelReading()
+          setIsTimerModalOpen(false)
+          goToStep(index)
+        }}
+        className={`h-1.5 flex-1 rounded-full transition-colors ${
+          index === stepIndex ? 'bg-indigo-600' : 'bg-slate-200 hover:bg-slate-300'
+        }`}
+      />
+    ))
+  }
+
   const demoCommandHandlers: Record<RecipeVoiceCommand, () => void> = {
     next: goToNextStep,
     back: goToPreviousStep,
@@ -344,6 +363,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
         <Link to="/" className="text-indigo-600 underline">Back to cookbook</Link>
         <h1 className="text-3xl font-bold">{recipe.title}</h1>
 
+        {/*
         <section aria-label="Voice controls" className="rounded-lg border border-indigo-200 bg-indigo-50 p-4">
           <h2 className="text-xl font-semibold">Voice controls</h2>
           <p aria-live="polite" className="mt-2">{voiceMessage}</p>
@@ -355,7 +375,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
           {lastAction && <p aria-live="polite" className="mt-2 text-sm">{lastAction}</p>}
           {readStatus && <p aria-live="polite" className="mt-2 text-sm">{readStatus}</p>}
         </section>
-
+        */}
         {timer.visible && (
           <section aria-label="Timer" className="rounded-lg border border-slate-200 p-4">
             <div className="flex items-center justify-between gap-4">
@@ -385,8 +405,8 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
           </section>
         )}
 
-        <section aria-label="Ingredients" className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-3">
+        <section aria-label="Ingredients" className="flex flex-col rounded-lg border border-slate-200">
+          <div className="flex items-center justify-between gap-3 bg-slate-100 p-4">
             <h2 className="text-xl font-semibold">Ingredients</h2>
             <button
               type="button"
@@ -397,19 +417,29 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
               {ingredientsOpen ? 'Close ingredients' : 'Show ingredients'}
             </button>
           </div>
-          {ingredientsOpen && (
-            <ul className="list-disc pl-6">
-              {recipe.ingredients.map((ing, i) => <li key={i}>{formatIngredient(ing)}</li>)}
-            </ul>
-          )}
+          <div
+            inert={!ingredientsOpen}
+            className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none ${
+              ingredientsOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+            }`}
+          >
+            <div className="min-h-0 overflow-hidden">
+              <ul className="list-disc p-4 pl-6">
+                {recipe.ingredients.map((ing, i) => <li key={i}>{formatIngredient(ing)}</li>)}
+              </ul>
+            </div>
+          </div>
         </section>
 
         {step ? (
           <section className="flex flex-col gap-3 rounded-lg border border-slate-200 p-4">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-              Step {stepIndex + 1} of {total}
+            <div className="flex flex-row gap-1">
+              {stepsButtons(total)}
+            </div>
+            <h2 className="text-lg font-semibold uppercase tracking-wide text-slate-500">
+              Step {stepIndex + 1}
             </h2>
-            <p className="text-lg">{step.text}</p>
+            <p className="text-2xl">{step.text}</p>
             <div className="flex gap-2">
               <button type="button" onClick={() => { goToPreviousStep(); setLastAction('previousStep() called') }} disabled={isFirst}
                 className="rounded-lg border border-slate-300 px-4 py-2 disabled:opacity-40">
