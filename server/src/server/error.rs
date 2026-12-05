@@ -9,11 +9,12 @@ pub struct Error {
 #[derive(Debug)]
 #[non_exhaustive]
 pub enum ErrorKind {
-	InvalidMethod,		// 405
-	InvalidRequest,		// 400
-	PermissionDenied,	// 403
-	NotFound,			// 404
-	IO(std::io::Error),	// 500
+	InvalidMethod,						// 405
+	InvalidRequest,						// 400
+	PermissionDenied,					// 403
+	NotFound,							// 404
+	TooManyRequests {retry_after: u64}, // 429
+	IO(std::io::Error),					// 500
 }
 
 impl From<std::io::Error> for Error {

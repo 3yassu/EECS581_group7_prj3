@@ -1,8 +1,7 @@
 use super::{BStr, Request, error::{Result, Error, ErrorKind}};
 use heychef_scraper::scraper::{self, ScraperError};
-use std::{
-	fs, io::Write, net::TcpStream, path::{Component, Path, PathBuf}
-};
+use std::path::{Component, Path, PathBuf};
+use smol::{net::TcpStream, prelude::*};
 
 // Folder that holds the built frontend; every static file is served from here.
 const STATIC_ROOT: &str = "../frontend/dist";
@@ -14,36 +13,41 @@ pub struct Response {
 	pub inner: Vec<u8>,
 }
 
-impl TryFrom<Request> for Response {
-	type Error = Error;
-	fn try_from(request: Request) -> Result<Self>{	
+impl Response {
+	pub async fn from_request(request: Request) -> Result<Self> {
 		match request.path() {
-			"/api/scrapeURL" => Response::scrape(&request),
-			path => Response::file(path),
+			"/api/scrapeURL" => Response::scrape(&request).await,
+			path => Response::file(path).await,
 		}
 	}
-}
 
-impl From<Error> for Response {
-
-	fn from(value: Error) -> Self {
+	pub async fn from_error(value: Error) -> Self {
+		let mut headers: Vec<(BStr, BStr)> = Vec::new();
 		let (code, text) = match value.kind() {
 			ErrorKind::InvalidRequest => (400, "BAD REQUEST"),
 			ErrorKind::PermissionDenied => (403, "FORBIDDEN"),
 			ErrorKind::NotFound => (404, "NOT FOUND"),
 			ErrorKind::InvalidMethod => (405, "METHOD NOT ALLOWED"),
+			ErrorKind::TooManyRequests { retry_after } => {
+				headers.push(("Retry-After".into(), retry_after.to_string().into()));
+				(429, "TOO MANY REQUESTS")
+			}
 			ErrorKind::IO(_) => (500, "INTERNAL SERVER ERROR"),
 		};
-		let path = Path::new(STATIC_ROOT).join("index.html");
-		let inner = fs::read(path).unwrap_or_default();
-		Self { code, text: text.into(), headers: Vec::new(), inner }
-	}
-}
 
-impl Response {
-	fn file(path: &str) -> Result<Self> {
+		let inner = if code == 429 {
+			headers.push(("Content-Type".into(), "text/plain".into()));
+			b"Too many requests, slow down.".to_vec()
+		} else {
+			smol::fs::read(Path::new(STATIC_ROOT).join("index.html"))
+				.await.unwrap_or_default()
+		};
+		Self { code, text: text.into(), headers: headers, inner }
+	}
+
+	async fn file(path: &str) -> Result<Self> {
 		let path = Response::build_path(path)?;
-		let inner = fs::read(&path)?;
+		let inner = smol::fs::read(&path).await?;
 		let headers = vec![("Content-Type".into(), Response::get_type(&path).into())];
 		Ok(Self { code: 200, text: "OK".into(), headers, inner })
 	}
@@ -81,13 +85,15 @@ impl Response {
 		Err(Error::new(ErrorKind::NotFound))
 	}
 
-	fn scrape(request: &Request) -> Result<Self> {
+	async fn scrape(request: &Request) -> Result<Self> {
 		let Some(url) = request.query().get("url") else {
 			eprintln!("scrape request missing url parameter");
 			return Ok(Response::json(400, "BAD REQUEST", r#"{"error":"missing url parameter"}"#.into()));
 		};
 		println!("scraping {url}");
-		Ok(match scraper::run(url) {
+		let target = url.to_string();
+		// scraper::run blocks on its own tokio runtime, so keep it off the smol executor.
+		Ok(match smol::unblock(move || scraper::run(&target)).await {
 			Ok(recipe_json) => {
 				println!("scraped {url}: {recipe_json}");
 				Response::json(200, "OK", recipe_json)
@@ -122,14 +128,16 @@ impl Response {
     	}
 	}
 
-	pub fn send(&self, stream: &mut TcpStream) -> Result<()>{
-    write!(stream, "HTTP/1.1 {} {}\r\n", self.code, self.text)?;
+	pub async fn send(&self, stream: &mut TcpStream) -> Result<()>{
+		let mut head = format!("HTTP/1.1 {} {}\r\n", self.code, self.text);
 		for (name, value) in &self.headers {
-    	write!(stream, "{}: {}\r\n", name, value)?;
+    		head.push_str(&format!("{name}: {value}\r\n"));
 		}
-		write!(stream, "\r\n")?;
-		stream.write_all(&self.inner)?;
-		stream.flush()?;
+		head.push_str(&format!("Content-Length: {}\r\n\r\n", self.inner.len()));
+
+		stream.write_all(head.as_bytes()).await?;
+		stream.write_all(&self.inner).await?;
+		stream.flush().await?;
 		Ok(())
 	}
 }
