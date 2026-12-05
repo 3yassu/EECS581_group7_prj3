@@ -1,6 +1,6 @@
 use std::{
 	io::{BufRead, BufReader},
-	net::TcpStream, path::{Path, PathBuf},
+	net::TcpStream,
 	collections::HashMap,
 };
 use super::{BStr, method::Method, error::{Error, Result, ErrorKind}};
@@ -10,37 +10,53 @@ use super::{BStr, method::Method, error::{Error, Result, ErrorKind}};
 pub struct Request {
 	method: Method,
 	headers: HashMap<BStr, BStr>,
-	path: PathBuf,
-	vers: BStr
+	path: BStr,
+	query: HashMap<BStr, BStr>,
+	vers: BStr,
 	// message_body: BStr
 }
 
 impl Request {
 
-	pub fn build_path(s: &str) -> Result<PathBuf> {
-    let mut path = PathBuf::from("../frontend/dist/");
-		let req_path = s.trim_start_matches('/');
-		if req_path.is_empty() {
-			path.push("index.html")
-		} else {
-			for d in req_path.split("/") {
-				if d == ".." {path.pop();}
-				else {path.push(d)}
+	fn percent_decode(s: &str) -> Result<BStr> {
+		let mut decoded: Vec<u8> = Vec::new();
+		let bytes = s.as_bytes();
+		let mut i = 0;
+		while i < bytes.len() {
+			match bytes[i] {
+				b'+' => {
+					decoded.push(b' ');
+					i += 1;
+				}
+				b'%' => {
+					let hex = s.get(i + 1..i + 3)
+						.ok_or(Error::new(ErrorKind::InvalidRequest))?;
+					let byte = u8::from_str_radix(hex, 16)
+						.map_err(|_| Error::new(ErrorKind::InvalidRequest))?;
+					decoded.push(byte);
+					i += 3;
+				}
+				other => {
+					decoded.push(other);
+					i += 1;
+				}
 			}
 		}
-		// this order of if statements fixes the bug with refreshing on a recipe page
-		// although it adds a new issue where if the user requests something like
-		// /foo it will return index.html with a 200 (OK)
-		if !path.starts_with("../frontend/dist") {
-			return Err(Error::new(ErrorKind::PermissionDenied));
+		let result = String::from_utf8(decoded)
+			.map_err(|_| Error::new(ErrorKind::InvalidRequest))?;
+		Ok(result.into_boxed_str())
+	}
+
+	fn parse_query(raw: &str) -> Result<HashMap<BStr, BStr>> {
+		let mut query: HashMap<BStr, BStr> = HashMap::new();
+		for kv in raw.split("&") {
+			if kv.is_empty() {
+				continue;
+			}
+			let (key, value) = kv.split_once('=').unwrap_or((kv, ""));
+			query.insert(Request::percent_decode(key)?, Request::percent_decode(value)?);
 		}
-		if path.is_dir() {
-			path.push("index.html");
-		}
-		if path.is_file() {
-			return Ok(path);
-		}
-		Err(Error::new(ErrorKind::NotFound))
+		Ok(query)
 	}
 
 	pub fn from_stream(stream: &TcpStream) -> Result<Self>{
@@ -53,7 +69,9 @@ impl Request {
 		}
 
 		let method = parts[0].try_into()?;
-		let path = Request::build_path(parts[1])?;
+		let (path_str, query_str) = parts[1].split_once('?').unwrap_or((parts[1], ""));
+		let query = Request::parse_query(query_str)?;
+		let path = path_str.into();
 		// Errorchecking for the version
 		let vers = parts[2].into();
 
@@ -65,13 +83,15 @@ impl Request {
 				s.split_once(':')
 					.map(|(k, v)| (k.trim().into(), v.trim().into()))
 			}).collect();
-		// TODO: support for method_body
-		// Do we need method body's if we are only using get requests?
-		Ok(Self {method, path, headers, vers})
+		Ok(Self {method, path, headers, query, vers})
 
 	}
 
-	pub fn path(&self) -> &Path {
+	pub fn path(&self) -> &str {
 		&self.path
+	}
+
+	pub fn query(&self) -> &HashMap<BStr, BStr> {
+		&self.query
 	}
 }
