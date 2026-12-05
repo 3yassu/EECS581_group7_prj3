@@ -9,6 +9,7 @@ export function useRecipeSteps(recipe: Recipe) {
 
   const nextStep = () => setStepIndex((i) => Math.min(i + 1, lastIndex))
   const previousStep = () => setStepIndex((i) => Math.max(i - 1, 0))
+  const goToStep = (index: number) => setStepIndex(Math.min(Math.max(index, 0), lastIndex))
 
   return {
     stepIndex,                         
@@ -18,5 +19,6 @@ export function useRecipeSteps(recipe: Recipe) {
     isLast: stepIndex >= lastIndex,
     nextStep,
     previousStep,
+    goToStep,
   }
 }

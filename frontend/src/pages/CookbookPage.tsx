@@ -4,6 +4,9 @@ import { useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { parseHttpUrl, importRecipe } from '../lib/url'
 import RecipeForm from './RecipeForm'
+import Dropdown from '../components/Dropdown'
+import { IoChevronDown } from 'react-icons/io5'
+import { TbBowlSpoonFilled } from "react-icons/tb";
 
 function ImportForm() {
   const [url, setUrl] = useState('')
@@ -33,23 +36,19 @@ function ImportForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-      <label htmlFor="recipe-url" className="font-medium">Import a recipe</label>
       <div className="flex gap-2">
         <input
           id="recipe-url"
           type="text"
           value={url}
           onChange={(e) => { setUrl(e.target.value); setError(null) }}
-          placeholder="https://..."
+          placeholder='Import a Recipe URL ( https://... )'
           className="flex-1 rounded-lg border border-slate-300 px-3 py-2"
         />
-        <button
-          type="submit"
+        <button type="submit" 
           disabled={loading}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700 disabled:opacity-50"
-        >
-          {loading ? 'Importing...' : 'Import'}
-        </button>
+          className="rounded-lg bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700">
+          <TbBowlSpoonFilled />
       </div>
       {error && <p role="alert" className="text-rose-600">{error}</p>}
     </form>
@@ -60,24 +59,42 @@ export default function CookbookPage() {
   const recipes = useRecipes()
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-8 px-6 py-16">
-      <h1 className="text-3xl font-bold">My Cookbook</h1>
+      <div className="flex justify-center items-center flex-col">
+        <img src="/img/HeyChefLogo.png" className="w-100" alt="HeyChefLogo" />
+        <p className="text-3s font-bold">Compatible with:</p>
+        <div className="flex flex-row">
+          <img src="/img/allrecipes.png" className="w-50" alt="Allrecipes" />
+        </div>
+      </div>
       <ImportForm />
-      <details className="rounded-lg border border-slate-200">
-        <summary className="cursor-pointer px-4 py-3 font-medium">Create your own recipe</summary>
+      <details className="group rounded-lg border border-slate-200">
+        <summary className="cursor-pointer px-4 py-3 font-medium flex flex-row">
+          <div className="flex grow">
+           Create your own recipe 
+          </div>
+          <div className="flex grow justify-end">
+            <IoChevronDown aria-hidden="true" className="transition-transform group-open:rotate-180" />
+          </div>
+        </summary>
         <div className="border-t border-slate-200 p-4">
           <RecipeForm />
         </div>
       </details>
-      <h2 className="text-xl font-semibold">Load recipe</h2>
-      <ul className="flex flex-col gap-2">
-        {recipes.map((recipe) => (
-            <li key={recipe.slug}>
-                <Link to={`/recipe/${recipe.slug}`} className="block rounded-lg border border-slate-200 px-4 py-3 hover:bg-slate-50">
-              {recipe.title}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <Dropdown label={`Saved recipes (${recipes.length})`}>
+        {recipes.length === 0 ? (
+          <p className="px-2 py-2 text-slate-500">No saved recipes yet.</p>
+        ) : (
+          <ul className="flex flex-col">
+            {recipes.map((recipe) => (
+              <li key={recipe.slug}>
+                <Link to={`/recipe/${recipe.slug}`} className="block rounded-md px-2 py-2 hover:bg-slate-100">
+                  {recipe.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Dropdown>
     </main>
   )
 }
