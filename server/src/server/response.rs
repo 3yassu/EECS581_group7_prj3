@@ -1,4 +1,5 @@
 use super::{BStr, Request, error::{Result, Error, ErrorKind}};
+use heychef_scraper::scraper::{self, ScraperError};
 use std::{
 	fs, io::Write, net::TcpStream, path::{Component, Path, PathBuf}
 };
@@ -17,7 +18,7 @@ impl TryFrom<Request> for Response {
 	type Error = Error;
 	fn try_from(request: Request) -> Result<Self>{	
 		match request.path() {
-			"/api/scrape" => Response::scrape(&request), //TODO
+			"/api/scrapeURL" => Response::scrape(&request),
 			path => Response::file(path),
 		}
 	}
@@ -80,14 +81,31 @@ impl Response {
 		Err(Error::new(ErrorKind::NotFound))
 	}
 
-	//TODO
-	fn scrape(_request: &Request) -> Result<Self> {
-		Ok(Self {
-        code: 501,
-        text: "NOT IMPLEMENTED".into(),
-        headers: Vec::new(),
-        inner: Vec::new(),
-    })
+	fn scrape(request: &Request) -> Result<Self> {
+		let Some(url) = request.query().get("url") else {
+			eprintln!("scrape request missing url parameter");
+			return Ok(Response::json(400, "BAD REQUEST", r#"{"error":"missing url parameter"}"#.into()));
+		};
+		println!("scraping {url}");
+		Ok(match scraper::run(url) {
+			Ok(recipe_json) => {
+				println!("scraped {url}: {recipe_json}");
+				Response::json(200, "OK", recipe_json)
+			}
+			Err(ScraperError::UnsupportedSite(_)) => {
+				eprintln!("unsupported site: {url}");
+				Response::json(400, "BAD REQUEST", r#"{"error":"unsupported site"}"#.into())
+			}
+			Err(err) => {
+				eprintln!("scraper failed: {err}");
+				Response::json(502, "BAD GATEWAY", r#"{"error":"failed to scrape recipe"}"#.into())
+			}
+		})
+	}
+
+	fn json(code: u16, text: &str, body: String) -> Self {
+		let headers = vec![("Content-Type".into(), "application/json".into())];
+		Self { code, text: text.into(), headers, inner: body.into_bytes() }
 	}
 
 	fn get_type(path: &Path) -> &'static str {
