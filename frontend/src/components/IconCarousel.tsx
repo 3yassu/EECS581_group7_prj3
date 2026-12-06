@@ -1,4 +1,14 @@
-
+/**
+ * File:           IconCarousel.tsx
+ * Description:    Renders carousel of compatible sites
+ * Programmer:     Sean Crosby
+ * Created:        12/6/2026
+ * Last revised:   12/6/2026
+ *
+ * Preconditions:  n/a
+ * Postconditions: Renders carousel of icon links for compatible sites
+ * Errors:         n/a
+ */
 
 export function IconCarousel() {
     return (
