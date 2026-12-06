@@ -2,6 +2,7 @@ import { Model, type Model as VoskModel } from "vosk-browser";
 
 const MODEL_URL = '/models/vosk-model-small-en-us-0.15.tar.gz';
 
+// Share one model load across callers instead of downloading and initializing it repeatedly.
 let modelPromise: Promise<VoskModel> | null = null;
 
 export function loadModel() {
@@ -19,6 +20,7 @@ export function loadModel() {
         if ('error' in message) reject(new Error(message.error));
       });
     }).catch((error: unknown) => {
+      // Allow a later call to retry if loading failed.
       model.terminate();
       modelPromise = null;
       throw error;
@@ -27,6 +29,7 @@ export function loadModel() {
   return modelPromise;
 }
 
+// Start listening to the microphone and feed audio to Vosk for speech recognition.
 type Handlers = {
     onPartial?: (text: string) => void;
     onFinal?: (text: string) => void;
@@ -39,6 +42,7 @@ type FinalResultMessage = { result: { text: string } };
 export async function startListening({ onPartial, onFinal, grammar }: Handlers) {
   const model = await loadModel();
 
+  // Request one microphone channel and use browser audio processing to clean it up.
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 },
   });
@@ -46,10 +50,12 @@ export async function startListening({ onPartial, onFinal, grammar }: Handlers) 
   const audioContext = new AudioContext();
   await audioContext.resume();
 
+  // Pass the optional command grammar to Vosk so it can prioritize expected phrases.
   const recognizer = grammar
   ? new model.KaldiRecognizer(audioContext.sampleRate, JSON.stringify(grammar))
   : new model.KaldiRecognizer(audioContext.sampleRate);
 
+  // Partial results update while the speaker is talking; final results are complete phrases.
   recognizer.on('partialresult', (msg) => {
     onPartial?.((msg as PartialResultMessage).result.partial);
   });
@@ -59,7 +65,7 @@ export async function startListening({ onPartial, onFinal, grammar }: Handlers) 
   });
 
   const source = audioContext.createMediaStreamSource(stream);
-  // ScriptProcessor is deprecated but works everywhere and is the simplest option
+  // Feed microphone audio to Vosk in small buffers as they are captured.
   const processor = audioContext.createScriptProcessor(4096, 1, 1);
   processor.onaudioprocess = (e) => {
     try {
@@ -73,6 +79,7 @@ export async function startListening({ onPartial, onFinal, grammar }: Handlers) 
   processor.connect(audioContext.destination);
 
   return () => {
+    // Release every resource started above when the caller stops listening.
     processor.disconnect();
     source.disconnect();
     stream.getTracks().forEach((t) => t.stop());

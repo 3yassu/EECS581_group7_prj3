@@ -37,6 +37,7 @@ type StepTimerState = {
   visible: boolean
 }
 
+// Store an absolute end time so timers keep accurate time between UI updates.
 function deadlineAfter(seconds: number) {
   return Date.now() + seconds * 1000
 }
@@ -49,6 +50,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
+// Validate persisted values before using them as timer state.
 function isStepTimerState(value: unknown): value is StepTimerState {
   return (
     isRecord(value) &&
@@ -67,6 +69,7 @@ function isStepTimerState(value: unknown): value is StepTimerState {
 }
 
 function loadStepTimers(storageKey: string, recipe: Recipe): Record<number, StepTimerState> {
+  // Start with each step's recipe-provided duration, then overlay saved progress if available.
   const timers = recipe.steps.reduce<Record<number, StepTimerState>>((result, step, index) => {
     const duration = step.timerSeconds ?? 0
     result[index] = {
@@ -97,6 +100,7 @@ function loadStepTimers(storageKey: string, recipe: Recipe): Record<number, Step
       const remaining = value.running && value.deadline !== null
         ? Math.max(0, Math.ceil((value.deadline - Date.now()) / 1000))
         : value.remaining
+      // Recalculate running timers against their deadline so time in a closed tab counts.
       timers[index] = {
         ...value,
         remaining,
@@ -145,6 +149,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
     }
   }, [stepTimers, timerStorageKey])
 
+  // Refresh displayed remaining time from deadlines; the deadline, not this interval, is authoritative.
   useEffect(() => {
     const interval = window.setInterval(() => {
       const now = Date.now()
@@ -331,6 +336,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
       return
     }
 
+    // Use the browser's built-in speech synthesis to read the current step aloud.
     const utterance = new SpeechSynthesisUtterance(
       `Step ${stepIndex + 1} of ${total}. ${step.text}`,
     )
@@ -374,6 +380,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
     ))
   }
 
+  // Connect each recognized phrase to the matching action in this recipe view.
   const demoCommandHandlers: Record<RecipeVoiceCommand, () => void> = {
     next: goToNextStep,
     back: goToPreviousStep,
@@ -392,6 +399,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
     'stop timer': endTimer,
     'restart timer': restartTimer,
   }
+  // The hook recognizes a phrase; these handlers decide what the recipe UI should do.
   const voice = useRecipeVoice((command) => demoCommandHandlers[command]())
 
   return (
