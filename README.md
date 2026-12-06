@@ -1,4 +1,7 @@
 # Group 7 Project 3  - Hey Chef hands-free cooking website
+
+Project artifact [Google Drive link](https://drive.google.com/drive/folders/1pv2tBXs6kbvVta9-49gWB26nr5Gy1zHN)
+
 ## Live demo and features
 
 Live demo is at [heychefdemo.com](https://heychefdemo.com)
