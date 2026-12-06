@@ -475,7 +475,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
                 <li>Next</li>
                 <li>Back</li>
                 <li>Show Ingredients</li>
-                <li>Show Step Ingredients <span className="text-slate-600">(Only This Step's)</span></li>
+                <li>Show Step Ingredients</li>
                 <li>Close Ingredients</li>
                 <li>Start Timer <span className="text-slate-600">(Gets Step Time)</span></li>
                 <li>Pause Timer</li>
