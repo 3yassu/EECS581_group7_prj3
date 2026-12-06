@@ -24,7 +24,7 @@ import { formatIngredient, type Ingredient, type Recipe } from '../types/recipe'
 import { FaX } from "react-icons/fa6";
 import { HiStar } from "react-icons/hi2";
 import { CgInfo } from "react-icons/cg";
-import { IoChevronBack } from "react-icons/io5";
+import { IoChevronBack, IoChevronDown } from "react-icons/io5";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 
 // Remembers that the welcome popup was already shown, so it doesn't pop up on every recipe page
@@ -552,16 +552,14 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
 
         <section aria-label="Ingredients" className="flex flex-col rounded-lg border border-slate-200">
           <div className="flex items-center justify-between gap-3 bg-slate-100 p-4">
-            <h2 className="text-xl font-semibold">
-              {onlyStepIngredients ? `Step ${stepIndex + 1} Ingredients` : 'Ingredients'}
-            </h2>
+            <h2 className="text-xl font-semibold">Ingredients</h2>
             <button
               type="button"
               onClick={ingredientsOpen ? closeIngredients : showIngredients}
               aria-expanded={ingredientsOpen}
-              className="rounded-lg border border-slate-300 px-4 py-2"
+              className="rounded-lg px-4 py-2"
             >
-              {ingredientsOpen ? 'Close ingredients' : 'Show ingredients'}
+              <IoChevronDown aria-hidden="true" className={`transition-transform ${ingredientsOpen ? 'rotate-180' : ''}`} />
             </button>
           </div>
           <div
