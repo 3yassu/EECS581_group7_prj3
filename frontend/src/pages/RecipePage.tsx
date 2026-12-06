@@ -20,8 +20,9 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { useRecipeVoice, type RecipeVoiceCommand } from '../hooks/useRecipeVoice'
 import { useRecipes } from '../hooks/useRecipe'
 import { useRecipeSteps } from '../hooks/useRecipeSteps'
-import { formatIngredient, type Recipe } from '../types/recipe'
+import { formatIngredient, type Ingredient, type Recipe } from '../types/recipe'
 import { FaX } from "react-icons/fa6";
+import { HiStar } from "react-icons/hi2";
 import { CgInfo } from "react-icons/cg";
 import { IoChevronBack } from "react-icons/io5";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
@@ -44,6 +45,29 @@ function markInfoSeen() {
   } catch {
     // storage blocked: the popup will just show again next time
   }
+}
+
+// Words in ingredient names too generic to count as a match on their own
+const INGREDIENT_STOPWORDS = new Set([
+  'and', 'or', 'of', 'the', 'for', 'with', 'into', 'large', 'small', 'medium',
+  'fresh', 'whole', 'chopped', 'diced', 'minced', 'sliced', 'drained', 'divided',
+  'melted', 'softened', 'cut', 'thick', 'thin', 'to', 'taste', 'optional',
+])
+
+// Returns indices of ingredients with any significant name word (case-insensitive, plural-tolerant) in the step text
+function findIngredientsInStep(ingredients: Ingredient[], stepText: string): Set<number> {
+  const text = stepText.toLowerCase()
+  const matches = new Set<number>()
+  ingredients.forEach((ingredient, index) => {
+    const words = ingredient.name
+      .toLowerCase()
+      .split(/[^a-z]+/)
+      .filter((word) => word.length > 2 && !INGREDIENT_STOPWORDS.has(word))
+    if (words.some((word) => new RegExp(`\\b${word}(?:e?s)?\\b`).test(text))) {
+      matches.add(index)
+    }
+  })
+  return matches
 }
 
 type StepTimerState = {
@@ -147,6 +171,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
     deadline: null,
     visible: false,
   }
+  const stepIngredients = findIngredientsInStep(recipe.ingredients, step?.text ?? '')
   const [ingredientsOpen, setIngredientsOpen] = useState(true)
   const [infoCardOpen, setInfoCardOpen] = useState(() => !hasSeenInfo())
   useEffect(() => {
@@ -526,7 +551,16 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
           >
             <div className="min-h-0 overflow-hidden">
               <ul className="list-disc p-4 pl-6">
-                {recipe.ingredients.map((ing, i) => <li key={i}>{formatIngredient(ing)}</li>)}
+                {recipe.ingredients.map((ing, i) =>
+                  stepIngredients.has(i) ? (
+                    <li key={i} className="relative list-none">
+                      <HiStar aria-hidden size={15} className="absolute -left-4 top-1" />
+                      {formatIngredient(ing)}
+                    </li>
+                  ) : (
+                    <li key={i}>{formatIngredient(ing)}</li>
+                  ),
+                )}
               </ul>
             </div>
           </div>
