@@ -8,7 +8,7 @@ import Dropdown from '../components/Dropdown'
 import { IoChevronDown } from 'react-icons/io5'
 import { TbBowlSpoonFilled } from "react-icons/tb";
 import { GitHubCorner } from "../App";
-import { IconCarousel } from '../components/LinkCarousel'
+import { IconCarousel } from '../components/IconCarousel'
 
 function ImportForm() {
   const [url, setUrl] = useState('')
@@ -50,7 +50,9 @@ function ImportForm() {
         <button type="submit" 
           disabled={loading}
           className={`rounded-lg px-4 py-2 text-white hover:bg-indigo-700 ${ loading ? ' bg-indigo-200' : ' bg-indigo-600'}`}>
-          <TbBowlSpoonFilled />
+          {loading
+            ? <img src="/Tomato.svg" alt="Loading" className="h-[1em] w-[1em] animate-spin" />
+            : <TbBowlSpoonFilled />}
         </button>
       </div>
       {error && <p role="alert" className="text-rose-600">{error}</p>}
@@ -67,9 +69,7 @@ export default function CookbookPage() {
         <div className="flex justify-center items-center flex-col">
           <img src="/img/HeyChefLogo.png" className="w-100" alt="HeyChefLogo" />
           <p className="text-3s font-bold">Compatible with:</p>
-          <div className="flex w-full flex-row flex-nowrap items-center gap-4 py-5">
-            <IconCarousel />
-          </div>
+          <IconCarousel />
         </div>
         <ImportForm />
         <details className="group rounded-lg border border-slate-200">

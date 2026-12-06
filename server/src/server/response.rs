@@ -102,6 +102,10 @@ impl Response {
 				eprintln!("unsupported site: {url}");
 				Response::json(400, "BAD REQUEST", r#"{"error":"unsupported site"}"#.into())
 			}
+			Err(ScraperError::Blocked(_)) => {
+				eprintln!("blocked by bot protection: {url}");
+				Response::json(502, "BAD GATEWAY", r#"{"error":"this site blocked automated access; please add the recipe manually"}"#.into())
+			}
 			Err(err) => {
 				eprintln!("scraper failed: {err}");
 				Response::json(502, "BAD GATEWAY", r#"{"error":"failed to scrape recipe"}"#.into())

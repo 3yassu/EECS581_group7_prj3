@@ -4,6 +4,18 @@ export function IconCarousel() {
     return (
     <div className="flex w-full flex-row flex-nowrap items-center gap-4 py-5">
         <a  
+            href="https://www.delish.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-w-0 flex-1">
+            <img
+                src="/img/delish.png"
+                onMouseEnter={(e) => { e.currentTarget.src = '/img/delish_active.png' }}
+                onMouseLeave={(e) => { e.currentTarget.src = '/img/delish.png' }}
+                className="min-w-0 flex-1 object-contain"
+                alt="Delish"/>
+        </a>
+        <a  
             href="https://www.allrecipes.com"
             target="_blank"
             rel="noopener noreferrer"
@@ -28,28 +40,16 @@ export function IconCarousel() {
                 alt="Serious Eats"/>
         </a>
         <a  
-            href="https://www.delish.com"
+            href="https://www.bonappetit.com"
             target="_blank"
             rel="noopener noreferrer"
             className="min-w-0 flex-1">
             <img
-                src="/img/delish.png"
-                onMouseEnter={(e) => { e.currentTarget.src = '/img/delish_active.png' }}
-                onMouseLeave={(e) => { e.currentTarget.src = '/img/delish.png' }}
+                src="/img/bonappetit.png"
+                onMouseEnter={(e) => { e.currentTarget.src = '/img/bonappetit_active.png' }}
+                onMouseLeave={(e) => { e.currentTarget.src = '/img/bonappetit.png' }}
                 className="min-w-0 flex-1 object-contain"
                 alt="Delish"/>
-        </a>
-        <a  
-            href="https://www.thekitchn.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="min-w-0 flex-1">
-            <img
-                src="/img/kitchn.png"
-                onMouseEnter={(e) => { e.currentTarget.src = '/img/kitchn_active.png' }}
-                onMouseLeave={(e) => { e.currentTarget.src = '/img/kitchn.png' }}
-                className="min-w-0 flex-1 object-contain"
-                alt="The Kitchn"/>
         </a>
         <a  
             href="https://www.foodnetwork.com"
