@@ -1,10 +1,13 @@
 use thirtyfour::prelude::*;
-use thirtyfour::ChromeCapabilities;
+use thirtyfour::{CapabilitiesHelper, ChromeCapabilities, PageLoadStrategy};
 use serde::Serialize;
 use std::fmt;
 use std::time::Duration;
 
 use crate::tags::{tags, SiteTags};
+
+// Keep below the server's per-connection timeout so a slow page can't hold the only Selenium slot.
+const PAGE_LOAD_TIMEOUT: Duration = Duration::from_secs(20);
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -96,6 +99,8 @@ async fn run_async(recipe_url: &str) -> Result<String> {
     caps.add_chrome_arg("--window-size=1920,1080")?;
     caps.add_chrome_arg("--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")?;
     caps.add_chrome_option("excludeSwitches", ["enable-automation"])?;
+    // Recipe content is in the initial HTML, so don't wait for ads and trackers.
+    caps.add("pageLoadStrategy", PageLoadStrategy::Eager)?;
 
     let driver = connect_with_retry(&webdriver_url, caps).await?;
     println!("connected to Selenium WebDriver");
@@ -125,6 +130,7 @@ async fn connect_with_retry(url: &str, caps: ChromeCapabilities) -> WebDriverRes
 }
 
 async fn scrape(driver: &WebDriver, recipe_url: &str) -> WebDriverResult<Result<Recipe>> {
+    driver.set_page_load_timeout(PAGE_LOAD_TIMEOUT).await?;
     driver.goto(recipe_url).await?;
 
     for _ in 0..20 {

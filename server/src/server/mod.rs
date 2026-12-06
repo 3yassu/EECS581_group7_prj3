@@ -28,7 +28,8 @@ pub async fn init_server() -> Result<()>{
 
 		smol::spawn(async move {
 			let timeout = async {
-				Timer::after(Duration::from_secs(10)).await;
+				// Covers a worst-case scrape: browser start + 20s page load + 10s challenge wait.
+				Timer::after(Duration::from_secs(45)).await;
 				Err::<(), Error>(Error::from(io::Error::from(io::ErrorKind::TimedOut)))
 			};
 			if let Err(err) = handle_connection(stream, peer.ip(), &limiter).or(timeout).await{ // gracefully logs connection errors
