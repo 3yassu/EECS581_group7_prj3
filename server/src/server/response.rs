@@ -1,4 +1,5 @@
 use super::{BStr, Request, error::{Result, Error, ErrorKind}};
+use heychef_scraper::scraper::{self, ScraperError};
 use std::path::{Component, Path, PathBuf};
 use smol::{net::TcpStream, prelude::*};
 
@@ -15,7 +16,7 @@ pub struct Response {
 impl Response {
 	pub async fn from_request(request: Request) -> Result<Self> {
 		match request.path() {
-			"/api/scrape" => Response::scrape(&request),
+			"/api/scrapeURL" => Response::scrape(&request).await,
 			path => Response::file(path).await,
 		}
 	}
@@ -84,14 +85,33 @@ impl Response {
 		Err(Error::new(ErrorKind::NotFound))
 	}
 
-	//TODO
-	fn scrape(_request: &Request) -> Result<Self> {
-		Ok(Self {
-        code: 501,
-        text: "NOT IMPLEMENTED".into(),
-        headers: Vec::new(),
-        inner: Vec::new(),
-    })
+	async fn scrape(request: &Request) -> Result<Self> {
+		let Some(url) = request.query().get("url") else {
+			eprintln!("scrape request missing url parameter");
+			return Ok(Response::json(400, "BAD REQUEST", r#"{"error":"missing url parameter"}"#.into()));
+		};
+		println!("scraping {url}");
+		let target = url.to_string();
+		// scraper::run blocks on its own tokio runtime, so keep it off the smol executor.
+		Ok(match smol::unblock(move || scraper::run(&target)).await {
+			Ok(recipe_json) => {
+				println!("scraped {url}: {recipe_json}");
+				Response::json(200, "OK", recipe_json)
+			}
+			Err(ScraperError::UnsupportedSite(_)) => {
+				eprintln!("unsupported site: {url}");
+				Response::json(400, "BAD REQUEST", r#"{"error":"unsupported site"}"#.into())
+			}
+			Err(err) => {
+				eprintln!("scraper failed: {err}");
+				Response::json(502, "BAD GATEWAY", r#"{"error":"failed to scrape recipe"}"#.into())
+			}
+		})
+	}
+
+	fn json(code: u16, text: &str, body: String) -> Self {
+		let headers = vec![("Content-Type".into(), "application/json".into())];
+		Self { code, text: text.into(), headers, inner: body.into_bytes() }
 	}
 
 	fn get_type(path: &Path) -> &'static str {
