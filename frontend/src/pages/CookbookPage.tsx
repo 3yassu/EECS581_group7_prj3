@@ -1,3 +1,20 @@
+/**
+ * File:           CookbookPage.tsx
+ * Description:    Renders home page
+ * Programmer:     Sean Crosby, Lillian Brooks-Kanost, Claude Sonnet 5.5
+ * Created:        11/7/2026
+ * Last revised:   12/5/2026
+ *
+ * Revisions:
+ *   11/17/2026 - added saved recipes in localStorage
+ *   12/5/2026 - made it look nice
+ *
+ * Preconditions:  n/a
+ * Postconditions: renders Cookbook page
+ * Errors:         Invalid http link provided to url form - url is rejected
+ *                 Webscraper fails to parse http link - error message shown
+ */
+
 import { Link, useNavigate } from 'react-router'
 import { useRecipes } from '../hooks/useRecipe'
 import { useState } from 'react'
@@ -8,6 +25,7 @@ import Dropdown from '../components/Dropdown'
 import { IoChevronDown } from 'react-icons/io5'
 import { TbBowlSpoonFilled } from "react-icons/tb";
 
+//Form for inputting recipe urls that need to be parsed
 function ImportForm() {
   const [url, setUrl] = useState('')
   const [error, setError] = useState<string | null>(null)

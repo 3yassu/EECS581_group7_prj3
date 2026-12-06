@@ -1,6 +1,25 @@
+/**
+ * File:           url.ts
+ * Description:    UI functions for dealing with webscraper URL handling
+ * Programmer:     Sean Crosby, Lillian Brooks-Kanost, Claude Sonnet 5.5
+ * Created:        11/7/2026
+ * Last revised:   12/6/2026
+ *
+ * Revisions:
+ *   11/17/2026 - added dummy function for URL handling
+ *   11/19/2026 - added more handling for changing webscraper JSON to recipe type
+ *   11/25/2026 - removed dummy function and hooked up to backend
+ *   12/5/2026 - finished hooking up to backend
+ *
+ * Preconditions:  Callers must provide an HTTP url for parsing
+ * Postconditions: Parsed recipe recived from backend
+ * Errors:         Invalid URL provided or backend returns invalid JSON - errors thrown
+ */
+
 import { addRecipe } from './recipeStore'
 import type { Ingredient, Recipe, RecipeStep, SavedRecipe } from '../types/recipe'
 
+//tries to parse an http/s url; returns null if fails
 export function parseHttpUrl(text: string): URL | null {
   try {
     const parsed = new URL(text.trim())

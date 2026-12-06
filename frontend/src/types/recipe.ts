@@ -1,3 +1,20 @@
+/**
+ * File:           recipe.ts
+ * Description:    Typing for recipe steps, ingredients, etc
+ * Programmer:     Lillian Brooks-Kanost, Claude Sonnet 5.5
+ * Created:        11/7/2026
+ * Last revised:   12/1/2026
+ *
+ * Revisions:
+ *   11/17/2026 - add typing for recipes saved in localStorage
+ *   11/19/2026 - add ingredient type
+ *   
+ *
+ * Preconditions:  n/a
+ * Postconditions: returns Recipe or SavedRecipe objects
+ * Errors:         n/a
+ */
+
 export type RecipeStep = {
   text: string
   timerSeconds?: number   
