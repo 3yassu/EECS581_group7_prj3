@@ -1,3 +1,20 @@
+/**
+ * File:           recipeStore.ts
+ * Description:    For commiting recipes to sessionStorage and creating unique names
+ * Programmer:     Lillian Brooks-Kanost, Claude Sonnet 5.5
+ * Created:        11/17/2026
+ * Last revised:   11/19/2026
+ *
+ * Revisions:
+ *   11/19/2026 - added unique name strings to recipes
+ *   12/6/2026 - added comments
+ *
+ * Preconditions:  n/a
+ * Postconditions: Adds/pulls recipes to/from localStorage for UI to render
+ * Errors:         Invalid JSON saved in localStorage - warning logged to console, no recipes loaded
+ *                 localStorage blocked or disabled - warning logged to console, no recipes loaded
+ */
+
 import { RECIPES } from '../types/recipe'
 import type { Recipe, SavedRecipe } from '../types/recipe'
 
@@ -27,6 +44,7 @@ function isRecord(x: unknown): x is Record<string, unknown> {
   return typeof x === 'object' && x !== null
 }
 
+//ensures type safety for ingredients
 function isIngredient(x: unknown): boolean {
   return (
     isRecord(x) &&
@@ -40,6 +58,7 @@ function isOptionalNumber(x: unknown): boolean {
   return x === undefined || typeof x === 'number'
 }
 
+//ensures recipe JSON is valid
 function isSavedRecipe(x: unknown): x is SavedRecipe {
   return (
     isRecord(x) &&
@@ -55,7 +74,7 @@ function isSavedRecipe(x: unknown): x is SavedRecipe {
   )
 }
 
-
+//creates unique slug for recipes
 function seedRecipes(): SavedRecipe[] {
   const saved: SavedRecipe[] = []
   for (const recipe of RECIPES) {
@@ -64,6 +83,7 @@ function seedRecipes(): SavedRecipe[] {
   return saved
 }
 
+//reads from localstorage into recipes
 function readFromStorage(): SavedRecipe[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
@@ -76,12 +96,13 @@ function readFromStorage(): SavedRecipe[] {
     // JSON.parse failed, or localStorage is blocked (some private modes)
     console.warn('Could not read saved recipes:', err)
   }
-  return seedRecipes()
+  return seedRecipes() //makes slug
 }
 
 let cache: SavedRecipe[] | null = null
 const listeners = new Set<() => void>()
 
+//try to add saved recipes to localStorage
 function commit(next: SavedRecipe[]) {
   cache = next
   try {
@@ -125,6 +146,7 @@ export function addRecipe(recipe: Recipe): SavedRecipe {
   return saved // so the caller can navigate to /recipe/<saved.slug>
 }
 
+//unused...?
 export function removeRecipe(slug: string) {
   commit(getRecipes().filter((r) => r.slug !== slug))
 }
