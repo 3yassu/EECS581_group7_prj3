@@ -7,6 +7,7 @@ import { formatIngredient, type Recipe } from '../types/recipe'
 import { FaX } from "react-icons/fa6";
 import { CgInfo } from "react-icons/cg";
 import { IoChevronBack } from "react-icons/io5";
+import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 
 // Remembers that the welcome popup was already shown, so it doesn't pop up on every
 // recipe page
@@ -524,14 +525,14 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
               Step {stepIndex + 1}
             </h2>
             <p className="text-2xl">{step.text}</p>
-            <div className="flex gap-2">
+            <div className="flex flex-row gap-2 py-2">
               <button type="button" onClick={() => { goToPreviousStep(); console.log('previousStep() called') }} disabled={isFirst}
-                className="rounded-lg border border-slate-300 px-4 py-2 disabled:opacity-40">
-                Previous
+                className="rounded-lg bg-slate-200 px-4 py-2 flex grow justify-center hover:bg-slate-300 disabled:bg-slate-100">
+                <FaAngleLeft />
               </button>
               <button type="button" onClick={() => { goToNextStep(); console.log('nextStep() called') }} disabled={isLast}
-                className="rounded-lg bg-indigo-600 px-4 py-2 text-white disabled:opacity-40">
-                Next
+                className="rounded-lg bg-slate-200 px-4 py-2 flex grow justify-center hover:bg-slate-300 disabled:bg-slate-100">
+                <FaAngleRight />
               </button>
             </div>
           </section>

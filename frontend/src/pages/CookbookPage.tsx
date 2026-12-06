@@ -8,6 +8,7 @@ import Dropdown from '../components/Dropdown'
 import { IoChevronDown } from 'react-icons/io5'
 import { TbBowlSpoonFilled } from "react-icons/tb";
 import { GitHubCorner } from "../App";
+import { IconCarousel } from '../components/LinkCarousel'
 
 function ImportForm() {
   const [url, setUrl] = useState('')
@@ -62,16 +63,12 @@ export default function CookbookPage() {
   return (
     <div>
       <GitHubCorner />
-      <main className="mx-auto flex max-w-xl flex-col gap-8 px-6 py-16">
+      <main className="mx-auto flex max-w-xl flex-col gap-4 px-6 py-16">
         <div className="flex justify-center items-center flex-col">
           <img src="/img/HeyChefLogo.png" className="w-100" alt="HeyChefLogo" />
           <p className="text-3s font-bold">Compatible with:</p>
           <div className="flex w-full flex-row flex-nowrap items-center gap-4 py-5">
-            <img src="/img/allrecipes.png" className="min-w-0 flex-1 object-contain" alt="Allrecipes" />
-            <img src="/img/seriouseats.png" className="min-w-0 flex-1 object-contain" alt="SeriousEats" />
-            <img src="/img/delish.png" className="min-w-0 flex-1 object-contain" alt="Delish" />
-            <img src="/img/kitchn.png" className="min-w-0 flex-1 object-contain" alt="The Kitchn" />
-            <img src="/img/foodnetwork.png" className="min-w-0 flex-1 object-contain" alt="FoodNetwork" />
+            <IconCarousel />
           </div>
         </div>
         <ImportForm />
