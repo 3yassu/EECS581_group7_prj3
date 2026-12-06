@@ -1,3 +1,18 @@
+/**
+ * File:           RecipeForm.tsx
+ * Description:    Renders form for user-created recipes
+ * Programmer:     Lillian Brooks-Kanost, Claude Sonnet 5.5
+ * Created:        11/18/2026
+ * Last revised:   11/19/2026
+ *
+ * Revisions:
+ *   11/19/2026 - fixed issue where the UI looked horrible
+ *
+ * Preconditions:  n/a
+ * Postconditions: new recipe created and user sent to recipepage
+ * Errors:         user fails to input recipe correctly - messages sent to user
+ */
+
 import { useState } from 'react'
 import type { KeyboardEvent, SubmitEvent } from 'react'
 import { useNavigate } from 'react-router'
@@ -8,6 +23,7 @@ const inputClass = 'min-w-0 rounded-lg border border-slate-300 px-3 py-2'
 const addButtonClass = 'rounded-lg border border-slate-300 px-3 py-2 hover:bg-slate-50'
 const removeButtonClass = 'text-sm text-rose-600 underline'
 
+//Form for creating recipes and adding them to localStorage
 export default function RecipeForm() {
   const navigate = useNavigate()
   const [title, setTitle] = useState('')
@@ -17,9 +33,11 @@ export default function RecipeForm() {
   const [stepDraft, setStepDraft] = useState('')
   const [error, setError] = useState<string | null>(null)
 
+  // Add singular ingredient to recipe
   function addIngredient() {
     const text = ingredientDraft.trim()
     if (text === '') {
+      // Make sure the ingredient exists
       setError('Type the ingredient first.')
       return
     }
@@ -28,6 +46,7 @@ export default function RecipeForm() {
     setError(null)
   }
 
+  // Adds a step
   function addStep() {
     const text = stepDraft.trim()
     if (text === '') {
@@ -50,12 +69,14 @@ export default function RecipeForm() {
 
   function handleSave(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
+    // If user tries to save recipe with invalid forms
     if (title.trim() === '') return setError('Give the recipe a title.')
     if (ingredientDraft.trim() !== '') return setError("You have an ingredient typed in that you haven't added yet.")
     if (stepDraft.trim() !== '') return setError("You have a step typed in that you haven't added yet.")
     if (ingredients.length === 0) return setError('Add at least one ingredient.')
     if (steps.length === 0) return setError('Add at least one step.')
 
+    // Adds recipe to localStorage
     const saved = addRecipe({
       title: title.trim(),
       sourceUrl: '', // not imported from anywhere

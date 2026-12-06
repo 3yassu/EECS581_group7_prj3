@@ -1,3 +1,20 @@
+/**
+ * File:           RecipePage.tsx
+ * Description:    <one or two sentences: what this file is for>
+ * Programmer:     Thad Flournoy, Sean Crosby, Lillian Brooks-Kanost, Claude Sonnet 5.5
+ * Created:        11/7/2026
+ * Last revised:   12/6/2026
+ *
+ * Revisions:
+ *   11/20/2026 - add per-step timers and voice control
+ *   12/5/2026 - add info popup and icons
+ *   12/6/2026 - tie info popup to sessionstorage
+ *
+ * Preconditions:  n/a
+ * Postconditions: renders recipepage for selected recipe
+ * Errors:         n/a
+ */
+
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useRecipeVoice, type RecipeVoiceCommand } from '../hooks/useRecipeVoice'
@@ -9,8 +26,7 @@ import { CgInfo } from "react-icons/cg";
 import { IoChevronBack } from "react-icons/io5";
 import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 
-// Remembers that the welcome popup was already shown, so it doesn't pop up on every
-// recipe page
+// Remembers that the welcome popup was already shown, so it doesn't pop up on every recipe page
 const INFO_SEEN_KEY = 'cookbook:infoSeen:v1'
 const infoSeenStorage = () => window.sessionStorage
 
