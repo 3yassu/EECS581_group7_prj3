@@ -395,8 +395,8 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
               Just say <b className="text-indigo-700">"Hey Chef"</b> to start using commands:
             </p>
               <ul className="list-disc pl-6 text-md">
-                <li>Next Step</li>
-                <li>Previous Step</li>
+                <li>Next</li>
+                <li>Back</li>
                 <li>Show Ingredients</li>
                 <li>Close Ingredients</li>
                 <li>Start Timer <span className="text-slate-600">(Gets Step Time)</span></li>

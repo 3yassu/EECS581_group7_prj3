@@ -1,8 +1,11 @@
-.PHONY: build run clean dev lint
+.PHONY: build run clean dev lint install
 
 all: run
 
-build:
+install:
+	npm --prefix frontend install
+
+build: install
 	npm --prefix frontend run build
 
 run: build
