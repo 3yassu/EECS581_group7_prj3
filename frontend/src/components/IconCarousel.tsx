@@ -49,7 +49,7 @@ export function IconCarousel() {
                 onMouseEnter={(e) => { e.currentTarget.src = '/img/bonappetit_active.png' }}
                 onMouseLeave={(e) => { e.currentTarget.src = '/img/bonappetit.png' }}
                 className="min-w-0 flex-1 object-contain"
-                alt="Delish"/>
+                alt="Bon Appetit"/>
         </a>
         <a  
             href="https://www.foodnetwork.com"
