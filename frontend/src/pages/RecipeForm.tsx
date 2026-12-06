@@ -23,7 +23,6 @@ export default function RecipeForm() {
       setError('Type the ingredient first.')
       return
     }
-    // One free-text box for now
     setIngredients((list) => [...list, { quantity: '', unit: '', name: text }])
     setIngredientDraft('')
     setError(null)
@@ -40,7 +39,6 @@ export default function RecipeForm() {
     setError(null)
   }
 
-  // Pressing Enter in these boxes should ADD the item, not submit the whole recipe.
   function onEnter(action: () => void) {
     return (e: KeyboardEvent<HTMLInputElement>) => {
       if (e.key === 'Enter') {
