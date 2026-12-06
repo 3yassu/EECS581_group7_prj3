@@ -1,3 +1,18 @@
+/**
+ * File:           App.tsx
+ * Description:    renders website
+ * Programmer:     Lillian Brooks-Kanost, Thad Flournoy, Claude Sonnet 5.5
+ * Created:        10/27/2026
+ * Last revised:   12/6/2026
+ *
+ * Revisions:
+ *   12/6/2026 - added github link
+ *
+ * Preconditions:  n/a
+ * Postconditions: renders website
+ * Errors:         n/a
+ */
+
 import { Routes, Route } from 'react-router'
 import CookbookPage from './pages/CookbookPage'
 import RecipePage from './pages/RecipePage'
