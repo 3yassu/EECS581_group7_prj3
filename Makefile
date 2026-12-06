@@ -1,6 +1,8 @@
-.PHONY: build run clean dev lint install
+.PHONY: build run clean dev lint install docker-build docker-up docker-down docker-rebuild
 
-all: run
+all: build
+
+# local 
 
 install:
 	npm --prefix frontend install
@@ -20,3 +22,17 @@ dev:
 
 lint:
 	npm --prefix frontend run lint
+
+# docker
+
+docker-build:
+	docker compose build
+
+docker-rebuild:
+	docker compose build --no-cache
+
+docker-up:
+	docker compose up --build
+
+docker-down:
+	docker compose down

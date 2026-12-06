@@ -8,6 +8,27 @@ import { FaX } from "react-icons/fa6";
 import { CgInfo } from "react-icons/cg";
 import { IoChevronBack } from "react-icons/io5";
 
+// Remembers that the welcome popup was already shown, so it doesn't pop up on every
+// recipe page
+const INFO_SEEN_KEY = 'cookbook:infoSeen:v1'
+const infoSeenStorage = () => window.sessionStorage
+
+function hasSeenInfo(): boolean {
+  try {
+    return infoSeenStorage().getItem(INFO_SEEN_KEY) !== null
+  } catch {
+    return false // storage blocked: behave like a first visit
+  }
+}
+
+function markInfoSeen() {
+  try {
+    infoSeenStorage().setItem(INFO_SEEN_KEY, '1')
+  } catch {
+    // storage blocked: the popup will just show again next time
+  }
+}
+
 type StepTimerState = {
   duration: number
   remaining: number
@@ -110,7 +131,10 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
     visible: false,
   }
   const [ingredientsOpen, setIngredientsOpen] = useState(true)
-  const [infoCardOpen, setInfoCardOpen] = useState(true)
+  const [infoCardOpen, setInfoCardOpen] = useState(() => !hasSeenInfo())
+  useEffect(() => {
+    markInfoSeen()
+  }, [])
   const navigate = useNavigate();
 
   useEffect(() => {

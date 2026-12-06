@@ -80,6 +80,10 @@ docker run --rm -p 4444:4444 --shm-size=2g selenium/standalone-chromium
 | `make dev` | frontend dev server with hot reload (<http://localhost:5173>); the API is not proxied, so the server-backed features won't work here |
 | `make lint` | run ESLint on the frontend |
 | `make clean` | delete `frontend/dist` and the Rust build output |
+| `docker-build` | builds docker image |
+| `docker-rebuild` | builds docker image without using cache |
+| `docker-up` | builds cache if needed, then starts on <http://localhost:8080>.  |
+| `docker-down` | stops and removes container |
 
 ## Project layout
  
