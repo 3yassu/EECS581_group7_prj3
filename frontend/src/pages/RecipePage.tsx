@@ -377,6 +377,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
   const demoCommandHandlers: Record<RecipeVoiceCommand, () => void> = {
     next: goToNextStep,
     back: goToPreviousStep,
+    previous: goToPreviousStep,
     repeat: readCurrentStep,
     'read step': readCurrentStep,
     'stop reading': stopReading,
