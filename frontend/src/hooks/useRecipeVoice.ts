@@ -11,6 +11,8 @@ const COMMANDS = [
   'stop reading',
   'show ingredients',
   'open ingredients',
+  'show relevant ingredients',
+  'show step ingredients',
   'close ingredients',
   'restart timer',
   'start timer',

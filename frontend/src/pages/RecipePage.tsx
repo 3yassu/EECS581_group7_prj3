@@ -173,6 +173,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
   }
   const stepIngredients = findIngredientsInStep(recipe.ingredients, step?.text ?? '')
   const [ingredientsOpen, setIngredientsOpen] = useState(true)
+  const [onlyStepIngredients, setOnlyStepIngredients] = useState(false)
   const [infoCardOpen, setInfoCardOpen] = useState(() => !hasSeenInfo())
   useEffect(() => {
     markInfoSeen()
@@ -240,7 +241,14 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
 
   function showIngredients() {
     setIngredientsOpen(true)
+    setOnlyStepIngredients(false)
     console.log('Ingredients shown')
+  }
+
+  function showStepIngredients() {
+    setIngredientsOpen(true)
+    setOnlyStepIngredients(true)
+    console.log('Step ingredients shown')
   }
 
   function closeIngredients() {
@@ -425,6 +433,8 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
     'stop reading': stopReading,
     'show ingredients': showIngredients,
     'open ingredients': showIngredients,
+    'show relevant ingredients': showStepIngredients,
+    'show step ingredients': showStepIngredients,
     'close ingredients': closeIngredients,
     'show info': showInfo,
     'open info': showInfo,
@@ -465,6 +475,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
                 <li>Next</li>
                 <li>Back</li>
                 <li>Show Ingredients</li>
+                <li>Show Step Ingredients <span className="text-slate-600">(Only This Step's)</span></li>
                 <li>Close Ingredients</li>
                 <li>Start Timer <span className="text-slate-600">(Gets Step Time)</span></li>
                 <li>Pause Timer</li>
@@ -533,7 +544,9 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
 
         <section aria-label="Ingredients" className="flex flex-col rounded-lg border border-slate-200">
           <div className="flex items-center justify-between gap-3 bg-slate-100 p-4">
-            <h2 className="text-xl font-semibold">Ingredients</h2>
+            <h2 className="text-xl font-semibold">
+              {onlyStepIngredients ? `Step ${stepIndex + 1} Ingredients` : 'Ingredients'}
+            </h2>
             <button
               type="button"
               onClick={ingredientsOpen ? closeIngredients : showIngredients}
@@ -550,9 +563,12 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
             }`}
           >
             <div className="min-h-0 overflow-hidden">
+              {onlyStepIngredients && stepIngredients.size === 0 && (
+                <p className="p-4 text-slate-600">No ingredients are mentioned in this step.</p>
+              )}
               <ul className="list-disc p-4 pl-6">
                 {recipe.ingredients.map((ing, i) =>
-                  stepIngredients.has(i) ? (
+                  onlyStepIngredients && !stepIngredients.has(i) ? null : stepIngredients.has(i) ? (
                     <li key={i} className="relative list-none">
                       <HiStar aria-hidden size={15} className="absolute -left-4 top-1" />
                       {formatIngredient(ing)}
