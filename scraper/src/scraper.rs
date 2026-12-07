@@ -1,3 +1,16 @@
+//! File:           scraper.rs
+//! Description:    scraper code
+//! Programmer:     Sean Crosby, Caleb Neil, Eyassu Mongalo
+//! Created:        2026-11-07
+//!
+//! # Revisions
+//! - Sean Crosby    2026-11-08 Tag support
+//! - Caleb Neil     2026-11-14 Support for non-linux systems
+//! - Eyassu Mongalo 2026-11-17 fix Mac string
+//! - Sean Crosby    2026-11-18 System for dynamically switching sites
+//! - Sean Crosby    2026-11-20 Successful extracting
+//! - Sean Crosby    2026-11-24 Docker support
+//! - Sean Crosby    2026-12-05 Finalize scraper connection
 use thirtyfour::prelude::*;
 use thirtyfour::{CapabilitiesHelper, ChromeCapabilities, PageLoadStrategy};
 use serde::Serialize;
@@ -8,7 +21,7 @@ use crate::tags::{tags, SiteTags};
 
 // Keep below the server's per-connection timeout so a slow page can't hold the only Selenium slot.
 const PAGE_LOAD_TIMEOUT: Duration = Duration::from_secs(20);
-
+/// frontend type
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Ingredient {
@@ -19,6 +32,7 @@ pub struct Ingredient {
     pub name: String,
 }
 
+/// frontend type
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RecipeStep {
@@ -27,6 +41,7 @@ pub struct RecipeStep {
     pub timer_seconds: Option<u32>,
 }
 
+/// frontend type
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Recipe {
@@ -39,7 +54,7 @@ pub struct Recipe {
     pub ingredients: Vec<Ingredient>,
     pub steps: Vec<RecipeStep>,
 }
-
+/// Custom type for errors while webscraping
 #[derive(Debug)]
 pub enum ScraperError {
     WebDriver(WebDriverError),
@@ -50,6 +65,19 @@ pub enum ScraperError {
 }
 
 impl fmt::Display for ScraperError {
+	/// ScraperError::fmt: Writes ScraperError to formatter
+	///
+	/// # Preconditions
+	/// A valid formatter and ScraperError instance
+	///
+	/// # Postconditions
+	/// The error may be written to the formatter
+	///
+	/// # Errors
+	/// If the write! macro fails an error is returned
+	///
+	/// # Panics
+	/// Never panics.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             ScraperError::WebDriver(err) => write!(f, "webdriver error: {err}"),
@@ -64,12 +92,38 @@ impl fmt::Display for ScraperError {
 impl std::error::Error for ScraperError {}
 
 impl From<WebDriverError> for ScraperError {
+	/// ScraperError::from<WebDriver>: Conversion type to allow io errors to be treated as our custom error type
+	///
+	/// # Preconditions
+	/// WebDriver error
+	///
+	/// # Postconditions
+	/// An Error is built
+	///
+	/// # Errors
+	/// None
+	///
+	/// # Panics
+	/// Never panics.
     fn from(err: WebDriverError) -> Self {
         ScraperError::WebDriver(err)
     }
 }
 
 impl From<serde_json::Error> for ScraperError {
+	/// ScraperError::from<serde_jso::Error>: Conversion type to allow io errors to be treated as our custom error type
+	///
+	/// # Preconditions
+	/// serde_json error
+	///
+	/// # Postconditions
+	/// An Error is built
+	///
+	/// # Errors
+	/// None
+	///
+	/// # Panics
+	/// Never panics.
     fn from(err: serde_json::Error) -> Self {
         ScraperError::Json(err)
     }
@@ -77,7 +131,19 @@ impl From<serde_json::Error> for ScraperError {
 
 pub type Result<T> = std::result::Result<T, ScraperError>;
 
-// Owns its own tokio runtime so callers don't need one; returns the scraped recipe as a JSON string.
+/// run: builds tokio runtime and scrapes url as JSON string
+///
+/// # Preconditions
+/// Valid recipe url
+///
+/// # Postconditions
+/// JSON string may be returned
+///
+/// # Errors
+/// Errors out if runtime fails or if run_async returns an error
+///
+/// # Panics
+/// Never panics.
 pub fn run(recipe_url: &str) -> Result<String> {
     // Reject before launching a browser so only http(s) pages on supported sites are ever visited.
     let is_http = recipe_url.starts_with("https://") || recipe_url.starts_with("http://");
@@ -91,6 +157,19 @@ pub fn run(recipe_url: &str) -> Result<String> {
     runtime.block_on(run_async(recipe_url))
 }
 
+/// async_run: asynchronously scrapes url as JSON string
+///
+/// # Preconditions
+/// Valid recipe url
+///
+/// # Postconditions
+/// JSON string may be returned
+///
+/// # Errors
+/// Errors out if connect_with_retry, chrome building, or scraping fails
+///
+/// # Panics
+/// Never panics.
 async fn run_async(recipe_url: &str) -> Result<String> {
     let webdriver_url = std::env::var("WEBDRIVER_URL")
         .unwrap_or_else(|_| "http://localhost:4444".to_string());
@@ -117,6 +196,19 @@ async fn run_async(recipe_url: &str) -> Result<String> {
     Ok(serde_json::to_string(&recipe)?)
 }
 
+/// connect_with_retry: attempt to establish a connection
+///
+/// # Preconditions
+/// valid url and chrome capabilities
+///
+/// # Postconditions
+/// WebDriverResult is returned
+///
+/// # Errors
+/// Returns an error if building the webdriver causes an error or if a connectionn couldn't be established
+///
+/// # Panics
+/// Never panics.
 async fn connect_with_retry(url: &str, caps: ChromeCapabilities) -> WebDriverResult<WebDriver> {
     let mut last_err = None;
     for _ in 0..60 {
@@ -131,6 +223,19 @@ async fn connect_with_retry(url: &str, caps: ChromeCapabilities) -> WebDriverRes
     Err(last_err.expect("at least one connection attempt is always made"))
 }
 
+/// scrape: scrape the URL
+///
+/// # Preconditions
+/// valid web driver and recipe url
+///
+/// # Postconditions
+/// WebDriverResult is returned
+///
+/// # Errors
+/// Returns if scrape fails to build
+///
+/// # Panics
+/// Never panics.
 async fn scrape(driver: &WebDriver, recipe_url: &str) -> WebDriverResult<Result<Recipe>> {
     driver.set_page_load_timeout(PAGE_LOAD_TIMEOUT).await?;
     driver.goto(recipe_url).await?;
@@ -181,6 +286,19 @@ async fn scrape(driver: &WebDriver, recipe_url: &str) -> WebDriverResult<Result<
     }))
 }
 
+/// find_all_between: find all tag matches
+///
+/// # Preconditions
+/// valid html, start_tag, and end_tag strings
+///
+/// # Postconditions
+/// A vector of matches is returned
+///
+/// # Errors
+/// None
+///
+/// # Panics
+/// Never panics.
 // Bot-protection interstitials (PerimeterX, Cloudflare) contain no recipe, so parsing them yields an empty result.
 fn is_block_page(html: &str) -> bool {
     const MARKERS: [&str; 4] = [
@@ -215,11 +333,35 @@ fn find_all_between<'a>(html: &'a str, start_tag: &str, end_tag: &str) -> Vec<&'
     matches
 }
 
+/// html_selector: selects html based off of tag
+///
+/// # Preconditions
+/// valid file, start_tag, and end_tag strings
+///
+/// # Postconditions
+/// An html string
+///
+/// # Errors
+/// None
+///
+/// # Panics
+/// Never panics.
 fn html_selector(file: &str, start_tag: &str, end_tag: &str) -> String {
     find_all_between(file, start_tag, end_tag).concat()
 }
-
-// Drops inline markup (e.g. <strong>, <span>) and collapses whitespace, leaving just the visible text.
+/// clean_text: cleans up the text
+///
+/// # Preconditions
+/// valid value string
+///
+/// # Postconditions
+/// ensrues inline markup (e.g. <strong>, <span>) are dropped and collapses whitespace, leaving just the visible text.
+///
+/// # Errors
+/// None
+///
+/// # Panics
+/// Never panics.
 fn clean_text(value: &str) -> String {
     // A start tag that ends mid-element (e.g. at an attribute) leaves the rest of that opening tag first; skip it.
     let value = match (value.find('>'), value.find('<')) {
@@ -239,8 +381,20 @@ fn clean_text(value: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-// Extracts the leading run of digits as a number, ignoring any trailing unit text (e.g. "6 servings" -> 6).
-// A single label word in front is allowed (e.g. "Serves 6").
+/// parse_leading_number: Extracts the leading run of digits as a number, ignoring any trailing unit text (e.g. "6 servings" -> 6).
+/// A single label word in front is allowed (e.g. "Serves 6").
+///
+///# Preconditions
+/// valid value string
+///
+/// # Postconditions
+/// May return a parsed number
+///
+/// # Errors
+/// Returns None if number failed to parse
+///
+/// # Panics
+/// Never panics.
 fn parse_leading_number(value: &str) -> Option<u32> {
     let value = match value.split_once(char::is_whitespace) {
         Some((label, rest)) if label.chars().all(char::is_alphabetic) => rest.trim_start(),
@@ -250,6 +404,19 @@ fn parse_leading_number(value: &str) -> Option<u32> {
     digits.parse().ok()
 }
 
+/// parse_minutes: parse the number of minutes
+///
+///# Preconditions
+/// valid value string
+///
+/// # Postconditions
+/// May return a parsed number
+///
+/// # Errors
+/// Returns None if number failed to parse
+///
+/// # Panics
+/// Never panics.
 fn parse_minutes(value: &str) -> Option<u32> {
     let mut total = 0u32;
     let mut found_any = false;
@@ -272,6 +439,19 @@ fn parse_minutes(value: &str) -> Option<u32> {
     found_any.then_some(total)
 }
 
+/// ingredient_selector: buils a list of ingredients
+///
+///# Preconditions
+/// valid html string and associated tags
+///
+/// # Postconditions
+/// Returns a vector of ingredients
+///
+/// # Errors
+/// None
+///
+/// # Panics
+/// Never panics.
 pub fn ingredient_selector(html: &str, tags: &SiteTags) -> Vec<Ingredient> {
     let [quantity_start, quantity_end, unit_start, unit_end, name_start, name_end] =
         tags.ingredients_tags;
@@ -301,7 +481,19 @@ pub fn ingredient_selector(html: &str, tags: &SiteTags) -> Vec<Ingredient> {
         .collect()
 }
 
-// Parses the steps section HTML into one string per step.
+/// steps_selector: Parses the steps section HTML into one string per step.
+///
+///# Preconditions
+/// valid html string and associated tags
+///
+/// # Postconditions
+/// Returns a vector of steps as string
+///
+/// # Errors
+/// None
+///
+/// # Panics
+/// Never panics.
 pub fn steps_selector(html: &str, tags: &SiteTags) -> Vec<String> {
     let [step_start, step_end] = tags.steps_tags;
 
@@ -311,11 +503,36 @@ pub fn steps_selector(html: &str, tags: &SiteTags) -> Vec<String> {
         .collect()
 }
 
-// Finds a duration mentioned in each step (e.g. "20 minutes", "12-15 mins"), in seconds; 0 if none found.
+/// steps_selector: Finds a duration mentioned in each step (e.g. "20 minutes", "12-15 mins"), in seconds; 0 if none found.
+///
+///# Preconditions
+/// Valid array of strings
+///
+/// # Postconditions
+/// Returns a vector of step times
+///
+/// # Errors
+/// None
+///
+/// # Panics
+/// Never panics.
 pub fn extract_step_time(steps: &[String]) -> Vec<u32> {
     steps.iter().map(|step| parse_step_seconds(step)).collect()
 }
 
+/// parse_step_seconds: parses the step seconds number
+///
+///# Preconditions
+/// Valid step string
+///
+/// # Postconditions
+/// Returns the step seconds
+///
+/// # Errors
+/// None
+///
+/// # Panics
+/// Never panics.
 fn parse_step_seconds(step: &str) -> u32 {
     // Splitting on '-' too turns ranges like "12-15" into separate tokens, so the scan below
     // naturally keeps the last number before the unit, same as it does for "1 to 2 minutes".

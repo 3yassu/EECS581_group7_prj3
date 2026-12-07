@@ -1,3 +1,14 @@
+//! File:           tags.rs
+//! Description:    SiteTags struct
+//! Programmer:     Sean Crosby
+//! Created:        2026-11-18
+//!
+//! # Revisions
+//! - Sean Crosby    2026-11-20 Successful extraction
+//! - Sean Crosby    2026-12-05 Add support for more sites
+
+
+/// Tags associated with a sepcific website
 pub struct SiteTags {
 	pub title_start: &'static str,
 	pub title_end: &'static str,
@@ -18,6 +29,19 @@ pub struct SiteTags {
 	pub steps_tags: [&'static str; 2],
 }
 
+/// tags: build a list of tags from a URL string's website
+///
+/// # Preconditions
+/// Valid url string
+///
+/// # Postconditions
+/// build and return a vector of associated site stags
+///
+/// # Errors
+/// None
+///
+/// # Panics
+/// Never panics.
 pub fn tags(url: &str) -> Vec<SiteTags> {
 	let url = url.to_ascii_lowercase();
 	let tags = match url.as_str() {

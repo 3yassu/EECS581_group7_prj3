@@ -1,25 +1,47 @@
+//! File:           server/rate_limit.rs
+//! Description:    Defines RateLimiter struct 
+//! Programmer:     Caleb Neil, Claude Opus 5.5
+//! Created:        2026-11-05
+//!
+//! # Revisions
+//! None
 use std::{collections::HashMap, net::IpAddr, sync::Mutex, time::Instant};
 use super::error::{Error, ErrorKind, Result};
 
 const CLEANUP_EVERY: u32 = 1000;
-
+/// Rate limiter implementation
+/// [`new`]: RateLimiter::new
+/// [`check`]: RateLimiter::check
 pub struct RateLimiter {
     capacity: f64,
     refill_per_sec: f64,
     state: Mutex<State>,
 }
-
+/// State struct
 struct State {
     buckets: HashMap<IpAddr, Bucket>,
     calls: u32,
 }
-
+/// Bucket struct
 struct Bucket {
     tokens: f64,
     last: Instant,
 }
 
 impl RateLimiter {
+	/// RateLimiter::new: build a rate limiter
+	///
+	/// # Preconditions
+	/// valid capity and refill per second
+	///
+	/// # Postconditions
+	/// RateLimiter is build
+	///
+	/// # Errors
+	/// None
+	///
+	/// # Panics
+	/// Never panics.
     pub fn new(capacity: f64, refill_per_sec: f64) -> Self {
         Self {
             capacity,
@@ -28,8 +50,20 @@ impl RateLimiter {
         }
     }
 
-    // Takes a token from the IP's bucket and returns 
-    // TooManyRequests if the bucket is empty
+
+	/// RateLimiter::check: Takes a token from IP's bucket and returns too many requests if bucket is empty
+	///
+	/// # Preconditions
+	/// Valid RateLimiter and IP address
+	///
+	/// # Postconditions
+	/// RateLimiter is checked
+	///
+	/// # Errors
+	/// TooManyRequests error build if IPs bucket is empty
+	///
+	/// # Panics
+	/// Never panics.
     pub fn check(&self, ip: IpAddr) -> Result<()> {
         let now = Instant::now();
         let (capacity, rate) = (self.capacity, self.refill_per_sec);
