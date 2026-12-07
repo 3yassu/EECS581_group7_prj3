@@ -1,8 +1,23 @@
+//! File:           server/request.rs
+//! Description:    Defines Request struct 
+//! Programmer:     Eyassu Mongalo, Caleb Neil, Claude Opus 5.5
+//! Created:        2026-11-01
+//!
+//! # Revisions
+//! - Eyassu Mongalo  2026-11-02 Use of custom error handling
+//! - Eyassu Mongalo  2026-11-07 Better support for TcpStream
+//! - Caleb Neil      2026-11-14 Serve the correct pages
+//! - Claude Opus 5.5 2026-12-04 Improve parsing
+//! - Caleb Neil      2026-12-05 rate limiter middleware
 use std::collections::HashMap;
 use smol::{io::BufReader, net::TcpStream, prelude::*};
 use super::{BStr, method::Method, error::{Error, Result, ErrorKind}};
 
-
+/// HTTP Request rust implementation
+/// [`query_decode`]: Request::query_decode
+/// [`from_stream`]: Request::from_stream
+/// [`path`]: Request::path
+/// [`query`]: Request::query
 #[derive(Debug)]
 pub struct Request {
 	method: Method,
@@ -14,7 +29,20 @@ pub struct Request {
 }
 
 impl Request {
-
+	/// Request::query_decode: generate queries based off string
+	///
+	/// # Preconditions
+	/// A string
+	///
+	/// # Postconditions
+	/// A Query string is built
+	///
+	/// # Errors
+	/// InvalidRequest is returned if a hex or byte value can't be determined.
+	/// As well as if a string cannot be build based on the decoded strings
+	///
+	/// # Panics
+	/// Never panics.
 	fn query_decode(s: &str) -> Result<BStr> {
 		let mut decoded: Vec<u8> = Vec::new();
 		let bytes = s.as_bytes();
@@ -56,6 +84,20 @@ impl Request {
 		Ok(query)
 	}
 
+	/// Request::from_stream: generate Request from TcpStream
+	///
+	/// # Preconditions
+	/// Valid TcpStream
+	///
+	/// # Postconditions
+	/// A Request is build
+	///
+	/// # Errors
+	/// InvalidRequest is returned if a line is failed to read or the number of parts is incorrect
+	/// Other errors may be returned on method creation, parsing the path or building headers
+	///
+	/// # Panics
+	/// Never panics.
 	pub async fn from_stream(stream: &mut TcpStream) -> Result<Self>{
 		let mut reader = BufReader::new(stream);
 
@@ -87,10 +129,36 @@ impl Request {
 
 	}
 
+	/// Request::path: returns reference to path string
+	///
+	/// # Preconditions
+	/// Valid Request
+	///
+	/// # Postconditions
+	/// path's string is returned
+	///
+	/// # Errors
+	/// None
+	///
+	/// # Panics
+	/// Never panics.
 	pub fn path(&self) -> &str {
 		&self.path
 	}
 
+	/// Request::query: returns reference to query map
+	///
+	/// # Preconditions
+	/// Valid Request
+	///
+	/// # Postconditions
+	/// Query map is returned
+	///
+	/// # Errors
+	/// None
+	///
+	/// # Panics
+	/// Never panics.
 	pub fn query(&self) -> &HashMap<BStr, BStr> {
 		&self.query
 	}
