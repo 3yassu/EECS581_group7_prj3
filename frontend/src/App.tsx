@@ -21,7 +21,7 @@ const GITHUB_URL = 'https://github.com/3yassu/EECS581_group7_prj3'
 
 // "GitHub corner" ribbon, from https://github.com/tholman/github-corners
 // (MIT License, Copyright (c) Tim Holman).
-function GitHubCorner() {
+export function GitHubCorner() {
   return (
     <a
       href={GITHUB_URL}
@@ -50,7 +50,6 @@ function GitHubCorner() {
 function App() {
   return (
     <>
-      <GitHubCorner />
       <Routes>
         <Route path="/" element={<CookbookPage />} />
         <Route path="/recipe/:slug" element={<RecipePage />} />

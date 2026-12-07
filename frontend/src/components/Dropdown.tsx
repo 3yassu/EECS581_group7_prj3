@@ -1,3 +1,15 @@
+/**
+ * File:           IconCarousel.tsx
+ * Description:    Dynamic dropdown rendering function
+ * Programmer:     Sean Crosby
+ * Created:        12/5/2026
+ * Last revised:   12/5/2026
+ *
+ * Preconditions:  n/a
+ * Postconditions: Returns a dropdown based on parameters: label, defaultOpen (optional)
+ * Errors:         Missing required parameter - rendering fails
+ */
+
 import type { ReactNode } from 'react'
 import { IoChevronDown } from 'react-icons/io5'
 

@@ -124,30 +124,6 @@ pub fn tags(url: &str) -> Vec<SiteTags> {
 			steps_end: "</ol></div>",
 			steps_tags: ["<p>", "</p>"],
 		}),
-		value if value.contains("thekitchn.com") => Some(SiteTags {
-			title_start: "Recipe__title\">",
-			title_end: "</h2>",
-			// No total time is listed, so read the whole info block and let parse_minutes sum prep + cook.
-			time_start: "Recipe__supplementalInfo\">",
-			time_end: "</div>",
-			servings_start: "Recipe__yieldLabel\"",
-			servings_end: "</p>",
-			ingredients_start: "Recipe__ingredientsGroups\">",
-			ingredients_end: "</section>",
-			ingredient_item_start: "data-testid=\"ingredient\">",
-			ingredient_item_end: "</li>",
-			ingredients_tags: [
-				"Recipe__ingredientQuantity\">",
-				"</span>",
-				"Recipe__ingredientMeasurementUnit\">",
-				"</span>",
-				"Recipe__ingredientName\">",
-				"</span>",
-			],
-			steps_start: "Recipe__instructionsGroups\">",
-			steps_end: "</section>",
-			steps_tags: ["Recipe__instructionStepContent\">", "</div>"],
-		}),
 		// Same Dotdash Meredith platform as Allrecipes.
 		value if value.contains("seriouseats.com") => Some(SiteTags {
 			title_start: "<h1 class=\"article-heading text-headline-400\">",

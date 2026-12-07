@@ -20,10 +20,12 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { useRecipeVoice, type RecipeVoiceCommand } from '../hooks/useRecipeVoice'
 import { useRecipes } from '../hooks/useRecipe'
 import { useRecipeSteps } from '../hooks/useRecipeSteps'
-import { formatIngredient, type Recipe } from '../types/recipe'
+import { formatIngredient, type Ingredient, type Recipe } from '../types/recipe'
 import { FaX } from "react-icons/fa6";
+import { HiStar } from "react-icons/hi2";
 import { CgInfo } from "react-icons/cg";
-import { IoChevronBack } from "react-icons/io5";
+import { IoChevronBack, IoChevronDown } from "react-icons/io5";
+import { FaAngleLeft, FaAngleRight } from "react-icons/fa6";
 
 // Remembers that the welcome popup was already shown, so it doesn't pop up on every recipe page
 const INFO_SEEN_KEY = 'cookbook:infoSeen:v1'
@@ -43,6 +45,29 @@ function markInfoSeen() {
   } catch {
     // storage blocked: the popup will just show again next time
   }
+}
+
+// Words in ingredient names too generic to count as a match on their own
+const INGREDIENT_STOPWORDS = new Set([
+  'and', 'or', 'of', 'the', 'for', 'with', 'into', 'large', 'small', 'medium',
+  'fresh', 'whole', 'chopped', 'diced', 'minced', 'sliced', 'drained', 'divided',
+  'melted', 'softened', 'cut', 'thick', 'thin', 'to', 'taste', 'optional',
+])
+
+// Returns indices of ingredients with any significant name word (case-insensitive, plural-tolerant) in the step text
+function findIngredientsInStep(ingredients: Ingredient[], stepText: string): Set<number> {
+  const text = stepText.toLowerCase()
+  const matches = new Set<number>()
+  ingredients.forEach((ingredient, index) => {
+    const words = ingredient.name
+      .toLowerCase()
+      .split(/[^a-z]+/)
+      .filter((word) => word.length > 2 && !INGREDIENT_STOPWORDS.has(word))
+    if (words.some((word) => new RegExp(`\\b${word}(?:e?s)?\\b`).test(text))) {
+      matches.add(index)
+    }
+  })
+  return matches
 }
 
 type StepTimerState = {
@@ -150,7 +175,9 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
     deadline: null,
     visible: false,
   }
+  const stepIngredients = findIngredientsInStep(recipe.ingredients, step?.text ?? '')
   const [ingredientsOpen, setIngredientsOpen] = useState(true)
+  const [onlyStepIngredients, setOnlyStepIngredients] = useState(false)
   const [infoCardOpen, setInfoCardOpen] = useState(() => !hasSeenInfo())
   useEffect(() => {
     markInfoSeen()
@@ -219,7 +246,14 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
 
   function showIngredients() {
     setIngredientsOpen(true)
+    setOnlyStepIngredients(false)
     console.log('Ingredients shown')
+  }
+
+  function showStepIngredients() {
+    setIngredientsOpen(true)
+    setOnlyStepIngredients(true)
+    console.log('Step ingredients shown')
   }
 
   function closeIngredients() {
@@ -400,11 +434,14 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
   const demoCommandHandlers: Record<RecipeVoiceCommand, () => void> = {
     next: goToNextStep,
     back: goToPreviousStep,
+    previous: goToPreviousStep,
     repeat: readCurrentStep,
     'read step': readCurrentStep,
     'stop reading': stopReading,
     'show ingredients': showIngredients,
     'open ingredients': showIngredients,
+    'show relevant ingredients': showStepIngredients,
+    'show step ingredients': showStepIngredients,
     'close ingredients': closeIngredients,
     'show info': showInfo,
     'open info': showInfo,
@@ -446,6 +483,7 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
                 <li>Next</li>
                 <li>Back</li>
                 <li>Show Ingredients</li>
+                <li>Show Step Ingredients</li>
                 <li>Close Ingredients</li>
                 <li>Start Timer <span className="text-slate-600">(Gets Step Time)</span></li>
                 <li>Pause Timer</li>
@@ -519,9 +557,9 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
               type="button"
               onClick={ingredientsOpen ? closeIngredients : showIngredients}
               aria-expanded={ingredientsOpen}
-              className="rounded-lg border border-slate-300 px-4 py-2"
+              className="rounded-lg px-4 py-2"
             >
-              {ingredientsOpen ? 'Close ingredients' : 'Show ingredients'}
+              <IoChevronDown aria-hidden="true" className={`transition-transform ${ingredientsOpen ? 'rotate-180' : ''}`} />
             </button>
           </div>
           <div
@@ -531,8 +569,20 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
             }`}
           >
             <div className="min-h-0 overflow-hidden">
+              {onlyStepIngredients && stepIngredients.size === 0 && (
+                <p className="p-4 text-slate-600">No ingredients are mentioned in this step.</p>
+              )}
               <ul className="list-disc p-4 pl-6">
-                {recipe.ingredients.map((ing, i) => <li key={i}>{formatIngredient(ing)}</li>)}
+                {recipe.ingredients.map((ing, i) =>
+                  onlyStepIngredients && !stepIngredients.has(i) ? null : stepIngredients.has(i) ? (
+                    <li key={i} className="relative list-none">
+                      <HiStar aria-hidden size={15} className="absolute -left-4 top-1" />
+                      {formatIngredient(ing)}
+                    </li>
+                  ) : (
+                    <li key={i}>{formatIngredient(ing)}</li>
+                  ),
+                )}
               </ul>
             </div>
           </div>
@@ -547,14 +597,14 @@ function RecipeView({ recipe, recipeSlug }: { recipe: Recipe; recipeSlug: string
               Step {stepIndex + 1}
             </h2>
             <p className="text-2xl">{step.text}</p>
-            <div className="flex gap-2">
+            <div className="flex flex-row gap-2 py-2">
               <button type="button" onClick={() => { goToPreviousStep(); console.log('previousStep() called') }} disabled={isFirst}
-                className="rounded-lg border border-slate-300 px-4 py-2 disabled:opacity-40">
-                Previous
+                className="rounded-lg bg-slate-200 px-4 py-2 flex grow justify-center hover:bg-slate-300 disabled:bg-slate-100">
+                <FaAngleLeft />
               </button>
               <button type="button" onClick={() => { goToNextStep(); console.log('nextStep() called') }} disabled={isLast}
-                className="rounded-lg bg-indigo-600 px-4 py-2 text-white disabled:opacity-40">
-                Next
+                className="rounded-lg bg-slate-200 px-4 py-2 flex grow justify-center hover:bg-slate-300 disabled:bg-slate-100">
+                <FaAngleRight />
               </button>
             </div>
           </section>
