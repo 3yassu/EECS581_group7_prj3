@@ -61,6 +61,7 @@ pub enum ScraperError {
     Runtime(std::io::Error),
     Json(serde_json::Error),
     UnsupportedSite(String),
+    Blocked(String),
 }
 
 impl fmt::Display for ScraperError {
@@ -83,6 +84,7 @@ impl fmt::Display for ScraperError {
             ScraperError::Runtime(err) => write!(f, "tokio runtime error: {err}"),
             ScraperError::Json(err) => write!(f, "json error: {err}"),
             ScraperError::UnsupportedSite(url) => write!(f, "no tags configured for site: {url}"),
+            ScraperError::Blocked(url) => write!(f, "site denied automated access: {url}"),
         }
     }
 }
@@ -297,6 +299,17 @@ async fn scrape(driver: &WebDriver, recipe_url: &str) -> WebDriverResult<Result<
 ///
 /// # Panics
 /// Never panics.
+// Bot-protection interstitials (PerimeterX, Cloudflare) contain no recipe, so parsing them yields an empty result.
+fn is_block_page(html: &str) -> bool {
+    const MARKERS: [&str; 4] = [
+        "id=\"px-captcha\"",
+        "window._pxAppId",
+        "<title>Access to this page has been denied",
+        "<title>Just a moment...",
+    ];
+    MARKERS.iter().any(|marker| html.contains(marker))
+}
+
 fn find_all_between<'a>(html: &'a str, start_tag: &str, end_tag: &str) -> Vec<&'a str> {
     let mut matches = Vec::new();
     if start_tag.is_empty() {
